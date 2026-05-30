@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>D3.js Chart Builder</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3-sankey/0.12.3/d3-sankey.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -41,26 +42,11 @@
       flex-shrink: 0;
     }
 
-    header h1 {
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: var(--accent2);
-      letter-spacing: 0.3px;
-    }
+    header h1 { font-size: 1.1rem; font-weight: 600; color: var(--accent2); }
+    header span { font-size: 0.75rem; color: var(--muted); margin-left: auto; }
 
-    header span {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-left: auto;
-    }
+    .layout { display: flex; flex: 1; overflow: hidden; }
 
-    .layout {
-      display: flex;
-      flex: 1;
-      overflow: hidden;
-    }
-
-    /* ── SIDEBAR ── */
     .sidebar {
       width: 300px;
       background: var(--surface);
@@ -71,10 +57,7 @@
       flex-shrink: 0;
     }
 
-    .sidebar-section {
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-    }
+    .sidebar-section { padding: 14px 16px; border-bottom: 1px solid var(--border); }
 
     .sidebar-section h3 {
       font-size: 0.7rem;
@@ -85,12 +68,7 @@
       margin-bottom: 10px;
     }
 
-    /* Chart type grid */
-    .chart-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
+    .chart-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 
     .chart-btn {
       background: var(--surface2);
@@ -109,25 +87,10 @@
     }
 
     .chart-btn svg { width: 22px; height: 22px; }
+    .chart-btn:hover { border-color: var(--accent); color: var(--text); }
+    .chart-btn.active { border-color: var(--accent); background: rgba(108,99,255,0.15); color: var(--accent2); }
 
-    .chart-btn:hover {
-      border-color: var(--accent);
-      color: var(--text);
-    }
-
-    .chart-btn.active {
-      border-color: var(--accent);
-      background: rgba(108,99,255,0.15);
-      color: var(--accent2);
-    }
-
-    /* Form controls */
-    label {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
+    label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; }
 
     input[type=text], input[type=number], select, textarea {
       width: 100%;
@@ -142,8 +105,7 @@
       transition: border-color 0.15s;
     }
 
-    input[type=text]:focus, input[type=number]:focus,
-    select:focus, textarea:focus {
+    input[type=text]:focus, input[type=number]:focus, select:focus, textarea:focus {
       border-color: var(--accent);
     }
 
@@ -155,88 +117,40 @@
     }
 
     .form-row { margin-bottom: 10px; }
-
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     input[type=color] {
-      width: 32px;
-      height: 32px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: none;
-      cursor: pointer;
-      padding: 2px;
+      width: 32px; height: 32px;
+      border: 1px solid var(--border); border-radius: 6px;
+      background: none; cursor: pointer; padding: 2px;
     }
 
-    .color-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
+    .color-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
     .color-swatch {
-      width: 22px;
-      height: 22px;
-      border-radius: 4px;
-      cursor: pointer;
-      border: 2px solid transparent;
-      transition: all 0.15s;
+      width: 22px; height: 22px;
+      border-radius: 4px; cursor: pointer;
+      border: 2px solid transparent; transition: all 0.15s;
     }
-
     .color-swatch.active { border-color: #fff; }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
-      border-radius: var(--radius);
-      font-size: 0.8rem;
-      font-weight: 500;
-      cursor: pointer;
-      border: none;
-      transition: all 0.15s;
-      font-family: inherit;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: var(--radius);
+      font-size: 0.8rem; font-weight: 500; cursor: pointer;
+      border: none; transition: all 0.15s; font-family: inherit;
     }
 
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-    }
-
+    .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:hover { background: #7c75ff; }
-
-    .btn-ghost {
-      background: var(--surface2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
+    .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
     .btn-ghost:hover { border-color: var(--accent); color: var(--accent2); }
-
-    .btn-green {
-      background: rgba(52,211,153,0.15);
-      color: var(--green);
-      border: 1px solid rgba(52,211,153,0.3);
-    }
-
+    .btn-green { background: rgba(52,211,153,0.15); color: var(--green); border: 1px solid rgba(52,211,153,0.3); }
     .btn-green:hover { background: rgba(52,211,153,0.25); }
 
-    .btn-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
-      flex-wrap: wrap;
-    }
+    .btn-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 
-    /* ── MAIN ── */
-    .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
 
     .preview-area {
       flex: 1;
@@ -257,9 +171,7 @@
       max-width: 100%;
     }
 
-    #chart-container svg {
-      display: block;
-    }
+    #chart-container svg { display: block; }
 
     .tooltip {
       position: fixed;
@@ -272,9 +184,9 @@
       z-index: 100;
       display: none;
       box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+      max-width: 220px;
     }
 
-    /* ── CODE PANEL ── */
     .code-panel {
       height: 200px;
       background: var(--surface);
@@ -285,140 +197,83 @@
     }
 
     .code-header {
-      display: flex;
-      align-items: center;
+      display: flex; align-items: center;
       padding: 8px 16px;
       border-bottom: 1px solid var(--border);
       gap: 8px;
     }
 
     .code-header span {
-      font-size: 0.72rem;
-      color: var(--muted);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      flex: 1;
+      font-size: 0.72rem; color: var(--muted);
+      font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.6px; flex: 1;
     }
 
     #code-output {
-      flex: 1;
-      overflow: auto;
+      flex: 1; overflow: auto;
       padding: 12px 16px;
       font-family: 'Courier New', monospace;
-      font-size: 0.75rem;
-      color: #a9b1c6;
-      line-height: 1.6;
-      white-space: pre;
+      font-size: 0.75rem; color: #a9b1c6;
+      line-height: 1.6; white-space: pre;
     }
 
-    /* Syntax highlighting */
     .kw { color: #c792ea; }
     .fn { color: #82aaff; }
     .str { color: #c3e88d; }
     .num { color: #f78c6c; }
     .cmt { color: #546e7a; }
 
-    .copy-flash {
-      animation: flash 0.3s ease;
-    }
-
     @keyframes flash {
       0% { background: rgba(52,211,153,0.3); }
       100% { background: var(--surface2); }
     }
+    .copy-flash { animation: flash 0.3s ease; }
 
-    /* Resize handle */
     .resize-handle {
-      height: 4px;
-      background: transparent;
-      cursor: row-resize;
-      border-top: 1px solid var(--border);
+      height: 4px; background: transparent;
+      cursor: row-resize; border-top: 1px solid var(--border);
     }
-
     .resize-handle:hover { background: var(--accent); }
 
-    /* Scrollbar */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
 
-    /* Range slider */
-    input[type=range] {
-      width: 100%;
-      accent-color: var(--accent);
-    }
+    input[type=range] { width: 100%; accent-color: var(--accent); }
 
-    .range-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .range-row { display: flex; align-items: center; gap: 8px; }
+    .range-val { font-size: 0.75rem; color: var(--accent2); min-width: 28px; text-align: right; }
 
-    .range-val {
-      font-size: 0.75rem;
-      color: var(--accent2);
-      min-width: 28px;
-      text-align: right;
-    }
-
-    /* Toggle */
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
     .toggle-label { font-size: 0.78rem; color: var(--text); }
 
-    .toggle {
-      position: relative;
-      width: 34px;
-      height: 18px;
-    }
-
+    .toggle { position: relative; width: 34px; height: 18px; }
     .toggle input { opacity: 0; width: 0; height: 0; }
-
     .toggle-slider {
-      position: absolute;
-      inset: 0;
-      background: var(--border);
-      border-radius: 99px;
-      cursor: pointer;
-      transition: 0.2s;
+      position: absolute; inset: 0;
+      background: var(--border); border-radius: 99px;
+      cursor: pointer; transition: 0.2s;
     }
-
     .toggle-slider::before {
-      content: '';
-      position: absolute;
-      width: 12px;
-      height: 12px;
-      left: 3px;
-      top: 3px;
-      background: var(--muted);
-      border-radius: 50%;
-      transition: 0.2s;
+      content: ''; position: absolute;
+      width: 12px; height: 12px; left: 3px; top: 3px;
+      background: var(--muted); border-radius: 50%; transition: 0.2s;
     }
-
     .toggle input:checked + .toggle-slider { background: var(--accent); }
-    .toggle input:checked + .toggle-slider::before {
-      transform: translateX(16px);
-      background: #fff;
+    .toggle input:checked + .toggle-slider::before { transform: translateX(16px); background: #fff; }
+
+    .data-hint {
+      font-size: 0.7rem; color: var(--muted);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+      line-height: 1.5;
     }
 
-    .empty-state {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .empty-state svg {
-      width: 48px;
-      height: 48px;
-      margin-bottom: 12px;
-      opacity: 0.3;
-    }
+    .empty-state { text-align: center; color: var(--muted); font-size: 0.9rem; }
+    .empty-state svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.3; }
   </style>
 </head>
 <body>
@@ -432,149 +287,198 @@
 </header>
 
 <div class="layout">
-  <!-- SIDEBAR -->
   <aside class="sidebar">
 
-    <!-- Chart Type -->
     <div class="sidebar-section">
       <h3>Chart Type</h3>
       <div class="chart-grid" id="chart-type-grid">
+
+        <!-- Row 1: classic -->
         <button class="chart-btn active" data-type="bar">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="4" width="4" height="17"/>
-          </svg>
-          Bar
+          </svg>Bar
         </button>
         <button class="chart-btn" data-type="line">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <polyline points="3 17 8 10 13 14 18 6 21 9"/>
-          </svg>
-          Line
+          </svg>Line
         </button>
         <button class="chart-btn" data-type="area">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M3 20 L3 12 L8 7 L13 11 L18 4 L21 7 L21 20 Z" stroke="none" fill="currentColor" opacity="0.5"/>
             <polyline points="3 12 8 7 13 11 18 4 21 7"/>
-          </svg>
-          Area
+          </svg>Area
         </button>
+
+        <!-- Row 2 -->
         <button class="chart-btn" data-type="pie">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M12 2a10 10 0 0 1 10 10H12Z"/><circle cx="12" cy="12" r="10"/>
-          </svg>
-          Pie
+          </svg>Pie
         </button>
         <button class="chart-btn" data-type="donut">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/>
-          </svg>
-          Donut
+          </svg>Donut
         </button>
         <button class="chart-btn" data-type="scatter">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <circle cx="5" cy="17" r="1.5" fill="currentColor"/><circle cx="9" cy="10" r="1.5" fill="currentColor"/>
             <circle cx="14" cy="14" r="1.5" fill="currentColor"/><circle cx="18" cy="6" r="1.5" fill="currentColor"/>
-            <circle cx="20" cy="12" r="1.5" fill="currentColor"/>
-          </svg>
-          Scatter
+          </svg>Scatter
+        </button>
+
+        <!-- Row 3 -->
+        <button class="chart-btn" data-type="bubble">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="7" cy="15" r="4" fill="currentColor" opacity="0.4"/>
+            <circle cx="16" cy="9" r="5" fill="currentColor" opacity="0.4"/>
+            <circle cx="18" cy="18" r="2.5" fill="currentColor" opacity="0.4"/>
+          </svg>Bubble
         </button>
         <button class="chart-btn" data-type="histogram">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <rect x="2" y="14" width="3" height="7"/><rect x="6" y="10" width="3" height="11"/>
             <rect x="10" y="6" width="3" height="15"/><rect x="14" y="9" width="3" height="12"/>
             <rect x="18" y="13" width="3" height="8"/>
-          </svg>
-          Histogram
+          </svg>Histogram
         </button>
         <button class="chart-btn" data-type="treemap">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <rect x="2" y="2" width="9" height="10"/><rect x="13" y="2" width="9" height="6"/>
             <rect x="13" y="10" width="9" height="4"/><rect x="2" y="14" width="5" height="8"/>
             <rect x="9" y="14" width="13" height="8"/>
-          </svg>
-          Treemap
+          </svg>Treemap
         </button>
-        <button class="chart-btn" data-type="bubble">
+
+        <!-- Row 4: new -->
+        <button class="chart-btn" data-type="sankey">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="7" cy="15" r="4" fill="currentColor" opacity="0.4"/>
-            <circle cx="16" cy="9" r="5" fill="currentColor" opacity="0.4"/>
-            <circle cx="18" cy="18" r="2.5" fill="currentColor" opacity="0.4"/>
-          </svg>
-          Bubble
+            <line x1="2" y1="5" x2="10" y2="5"/><line x1="2" y1="19" x2="10" y2="19"/>
+            <path d="M10 5 Q16 5 16 12 Q16 19 10 19" fill="none"/>
+            <line x1="16" y1="12" x2="22" y2="12"/>
+          </svg>Sankey
         </button>
+        <button class="chart-btn" data-type="chord">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M3 12 Q12 4 21 12" fill="none"/><path d="M12 3 Q4 12 12 21" fill="none"/>
+          </svg>Chord
+        </button>
+        <button class="chart-btn" data-type="force">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="3" fill="currentColor" opacity="0.6"/>
+            <circle cx="4" cy="5" r="2" fill="currentColor" opacity="0.5"/>
+            <circle cx="20" cy="5" r="2" fill="currentColor" opacity="0.5"/>
+            <circle cx="4" cy="19" r="2" fill="currentColor" opacity="0.5"/>
+            <circle cx="20" cy="19" r="2" fill="currentColor" opacity="0.5"/>
+            <line x1="12" y1="12" x2="4" y2="5"/><line x1="12" y1="12" x2="20" y2="5"/>
+            <line x1="12" y1="12" x2="4" y2="19"/><line x1="12" y1="12" x2="20" y2="19"/>
+          </svg>Force
+        </button>
+
+        <!-- Row 5 -->
+        <button class="chart-btn" data-type="sunburst">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 2 A10 10 0 0 1 22 12" fill="none"/>
+            <path d="M22 12 A10 10 0 0 1 12 22" fill="none"/>
+            <path d="M12 22 A10 10 0 0 1 2 12" fill="none"/>
+            <path d="M2 12 A10 10 0 0 1 12 2" fill="none"/>
+          </svg>Sunburst
+        </button>
+        <button class="chart-btn" data-type="heatmap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="2" y="2" width="5" height="5" fill="currentColor" opacity="0.8"/>
+            <rect x="9" y="2" width="5" height="5" fill="currentColor" opacity="0.4"/>
+            <rect x="16" y="2" width="5" height="5" fill="currentColor" opacity="0.9"/>
+            <rect x="2" y="9" width="5" height="5" fill="currentColor" opacity="0.3"/>
+            <rect x="9" y="9" width="5" height="5" fill="currentColor" opacity="0.7"/>
+            <rect x="16" y="9" width="5" height="5" fill="currentColor" opacity="0.5"/>
+            <rect x="2" y="16" width="5" height="5" fill="currentColor" opacity="0.6"/>
+            <rect x="9" y="16" width="5" height="5" fill="currentColor" opacity="1"/>
+            <rect x="16" y="16" width="5" height="5" fill="currentColor" opacity="0.2"/>
+          </svg>Heatmap
+        </button>
+        <button class="chart-btn" data-type="radar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <polygon points="12,2 22,8 22,16 12,22 2,16 2,8" fill="currentColor" opacity="0.2"/>
+            <polygon points="12,6 18,9 18,15 12,18 6,15 6,9" fill="none"/>
+          </svg>Radar
+        </button>
+
+        <!-- Row 6 -->
+        <button class="chart-btn" data-type="boxplot">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <line x1="8" y1="4" x2="8" y2="7"/><rect x="5" y="7" width="6" height="10"/>
+            <line x1="5" y1="12" x2="11" y2="12"/><line x1="8" y1="17" x2="8" y2="20"/>
+            <line x1="16" y1="6" x2="16" y2="9"/><rect x="13" y="9" width="6" height="8"/>
+            <line x1="13" y1="13" x2="19" y2="13"/><line x1="16" y1="17" x2="16" y2="20"/>
+          </svg>Box Plot
+        </button>
+        <button class="chart-btn" data-type="streamgraph">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M2 12 Q6 6 12 8 Q18 10 22 12" fill="currentColor" opacity="0.3"/>
+            <path d="M2 12 Q6 18 12 16 Q18 14 22 12" fill="currentColor" opacity="0.3"/>
+          </svg>Stream
+        </button>
+        <button class="chart-btn" data-type="waterfall">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="2" y="8" width="4" height="8" fill="currentColor" opacity="0.6"/>
+            <rect x="7" y="5" width="4" height="5" fill="currentColor" opacity="0.8"/>
+            <rect x="12" y="10" width="4" height="4" fill="#ef4444" opacity="0.7"/>
+            <rect x="17" y="4" width="4" height="10" fill="currentColor" opacity="0.5"/>
+          </svg>Waterfall
+        </button>
+
       </div>
     </div>
 
-    <!-- Data -->
     <div class="sidebar-section">
       <h3>Data</h3>
       <div class="form-row">
         <label>Format</label>
         <select id="data-format">
-          <option value="csv">CSV (label,value)</option>
-          <option value="json">JSON array</option>
+          <option value="csv">CSV</option>
+          <option value="json">JSON</option>
         </select>
       </div>
+      <div id="data-hint" class="data-hint" style="display:none"></div>
       <div class="form-row">
         <label>Data</label>
-        <textarea id="data-input" spellcheck="false">Month,Sales
-Jan,4200
-Feb,3800
-Mar,5100
-Apr,4700
-May,6200
-Jun,5800
-Jul,7100
-Aug,6500
-Sep,5900
-Oct,6800
-Nov,7400
-Dec,8200</textarea>
+        <textarea id="data-input" spellcheck="false"></textarea>
       </div>
       <div class="btn-row">
         <button class="btn btn-ghost" onclick="loadSample()">Sample Data</button>
         <button class="btn btn-primary" onclick="render()">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <polygon points="5 3 19 12 5 21 5 3"/>
-          </svg>
-          Render
+          </svg>Render
         </button>
       </div>
     </div>
 
-    <!-- Appearance -->
     <div class="sidebar-section">
       <h3>Appearance</h3>
-
       <div class="form-row">
         <label>Title</label>
         <input type="text" id="chart-title" value="Monthly Sales" />
       </div>
-
       <div class="row2">
         <div class="form-row">
           <label>Width</label>
-          <input type="number" id="chart-width" value="600" min="200" max="1200" step="50"/>
+          <input type="number" id="chart-width" value="640" min="200" max="1200" step="50"/>
         </div>
         <div class="form-row">
           <label>Height</label>
-          <input type="number" id="chart-height" value="380" min="150" max="900" step="50"/>
+          <input type="number" id="chart-height" value="400" min="150" max="900" step="50"/>
         </div>
       </div>
-
       <div class="form-row">
         <label>Color Palette</label>
         <div class="color-row" id="palette-row"></div>
       </div>
-
-      <div class="form-row">
-        <label>Custom Color</label>
-        <div style="display:flex;gap:8px;align-items:center">
-          <input type="color" id="custom-color" value="#6c63ff" />
-          <span style="font-size:0.75rem;color:var(--muted)">Single override</span>
-        </div>
-      </div>
-
       <div class="form-row">
         <label>Opacity</label>
         <div class="range-row">
@@ -582,9 +486,8 @@ Dec,8200</textarea>
           <span class="range-val" id="opacity-val">0.85</span>
         </div>
       </div>
-
       <div class="form-row">
-        <label>Corner Radius (bar)</label>
+        <label>Corner Radius</label>
         <div class="range-row">
           <input type="range" id="bar-radius" min="0" max="12" step="1" value="4" />
           <span class="range-val" id="radius-val">4</span>
@@ -592,7 +495,6 @@ Dec,8200</textarea>
       </div>
     </div>
 
-    <!-- Options -->
     <div class="sidebar-section">
       <h3>Options</h3>
       <div class="toggle-row">
@@ -619,7 +521,6 @@ Dec,8200</textarea>
 
   </aside>
 
-  <!-- MAIN -->
   <div class="main">
     <div class="preview-area">
       <div id="chart-container">
@@ -627,7 +528,7 @@ Dec,8200</textarea>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>
           </svg>
-          <div>Click <strong>Render</strong> to generate your chart</div>
+          <div>Select a chart type and click <strong>Render</strong></div>
         </div>
       </div>
     </div>
@@ -640,17 +541,15 @@ Dec,8200</textarea>
         <button class="btn btn-green" onclick="copyCode()">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-          </svg>
-          Copy
+          </svg>Copy
         </button>
         <button class="btn btn-ghost" onclick="downloadHTML()">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
-          Download HTML
+          </svg>Download HTML
         </button>
       </div>
-      <div id="code-output">// Press Render to generate code</div>
+      <div id="code-output">// Select a chart type and press Render</div>
     </div>
   </div>
 </div>
@@ -658,20 +557,21 @@ Dec,8200</textarea>
 <div class="tooltip" id="tooltip"></div>
 
 <script>
-// ── PALETTES ──────────────────────────────────────────────────────────────────
+// ── PALETTES ─────────────────────────────────────────────────────────────────
 const PALETTES = {
-  violet:  ['#6c63ff','#a78bfa','#818cf8','#c4b5fd','#7c3aed','#4f46e5'],
-  ocean:   ['#0ea5e9','#38bdf8','#06b6d4','#0891b2','#0284c7','#7dd3fc'],
-  forest:  ['#10b981','#34d399','#6ee7b7','#059669','#047857','#a7f3d0'],
-  sunset:  ['#f59e0b','#f97316','#ef4444','#ec4899','#d97706','#b45309'],
-  cool:    ['#64748b','#94a3b8','#475569','#334155','#1e293b','#0f172a'],
-  rainbow: ['#6c63ff','#0ea5e9','#10b981','#f59e0b','#ef4444','#ec4899'],
+  violet:  ['#6c63ff','#a78bfa','#818cf8','#c4b5fd','#7c3aed','#4f46e5','#6d28d9','#8b5cf6'],
+  ocean:   ['#0ea5e9','#38bdf8','#06b6d4','#0891b2','#0284c7','#7dd3fc','#22d3ee','#67e8f9'],
+  forest:  ['#10b981','#34d399','#6ee7b7','#059669','#047857','#a7f3d0','#065f46','#ecfdf5'],
+  sunset:  ['#f59e0b','#f97316','#ef4444','#ec4899','#d97706','#b45309','#dc2626','#db2777'],
+  cool:    ['#64748b','#94a3b8','#475569','#334155','#1e293b','#cbd5e1','#e2e8f0','#f1f5f9'],
+  rainbow: ['#6c63ff','#0ea5e9','#10b981','#f59e0b','#ef4444','#ec4899','#8b5cf6','#06b6d4'],
 };
 
 let activePalette = 'violet';
 let generatedCode = '';
+let chartType = 'bar';
 
-// Build palette UI
+// ── PALETTE UI ───────────────────────────────────────────────────────────────
 const paletteRow = document.getElementById('palette-row');
 Object.entries(PALETTES).forEach(([name, colors]) => {
   const sw = document.createElement('div');
@@ -695,31 +595,79 @@ document.getElementById('bar-radius').addEventListener('input', e => {
   document.getElementById('radius-val').textContent = e.target.value;
 });
 
-// ── CHART TYPE ────────────────────────────────────────────────────────────────
-let chartType = 'bar';
+// ── DATA HINTS ────────────────────────────────────────────────────────────────
+const DATA_HINTS = {
+  bar:        'CSV: label,value',
+  line:       'CSV: label,value',
+  area:       'CSV: label,value',
+  pie:        'CSV: label,value',
+  donut:      'CSV: label,value',
+  scatter:    'CSV: x,y',
+  bubble:     'CSV: x,y,size',
+  histogram:  'CSV: label,value  (values are binned)',
+  treemap:    'CSV: name,size',
+  sankey:     'CSV: source,target,value\n(each row is a flow)',
+  chord:      'JSON: {"groups":["A","B","C"],"matrix":[[0,10,5],[10,0,8],[5,8,0]]}',
+  force:      'JSON: {"nodes":[{"id":"A"},…],"links":[{"source":"A","target":"B","value":1},…]}',
+  sunburst:   'JSON: {"name":"root","children":[{"name":"A","value":10},…]}',
+  heatmap:    'CSV: row,col,value',
+  radar:      'CSV: axis,value',
+  boxplot:    'CSV: group,value\n(multiple rows per group)',
+  streamgraph:'CSV: label,col1,col2,col3\n(first col = category, rest = series values)',
+  waterfall:  'CSV: label,value\n(positive = gain, negative = loss)',
+};
+
+// ── CHART TYPE SWITCHING ─────────────────────────────────────────────────────
 document.querySelectorAll('.chart-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     chartType = btn.dataset.type;
-    updateDataPlaceholder();
-    render();
+    updateHint();
+    loadSample();
   });
 });
 
-function updateDataPlaceholder() {
-  const ta = document.getElementById('data-input');
-  const fmt = document.getElementById('data-format').value;
-  if (chartType === 'scatter' || chartType === 'bubble') {
-    if (fmt === 'csv') {
-      ta.placeholder = chartType === 'bubble'
-        ? 'x,y,size\n10,20,30\n...'
-        : 'x,y\n10,20\n...';
-    }
+function updateHint() {
+  const hint = document.getElementById('data-hint');
+  const h = DATA_HINTS[chartType];
+  if (h) {
+    hint.style.display = 'block';
+    hint.textContent = h;
+  } else {
+    hint.style.display = 'none';
   }
 }
 
-document.getElementById('data-format').addEventListener('change', updateDataPlaceholder);
+// ── SAMPLE DATA ───────────────────────────────────────────────────────────────
+const SAMPLES = {
+  bar:        { fmt: 'csv', data: `Month,Sales\nJan,4200\nFeb,3800\nMar,5100\nApr,4700\nMay,6200\nJun,5800\nJul,7100\nAug,6500\nSep,5900\nOct,6800\nNov,7400\nDec,8200` },
+  line:       { fmt: 'csv', data: `Month,Temp\nJan,2\nFeb,4\nMar,8\nApr,14\nMay,19\nJun,24\nJul,27\nAug,26\nSep,21\nOct,14\nNov,8\nDec,3` },
+  area:       { fmt: 'csv', data: `Week,Users\n1,1200\n2,1800\n3,1600\n4,2400\n5,2200\n6,3100\n7,2800\n8,3600\n9,3200\n10,4100` },
+  pie:        { fmt: 'csv', data: `Category,Value\nElectronics,35\nClothing,25\nFood,20\nBooks,12\nOther,8` },
+  donut:      { fmt: 'csv', data: `Category,Value\nElectronics,35\nClothing,25\nFood,20\nBooks,12\nOther,8` },
+  scatter:    { fmt: 'csv', data: `x,y\n10,23\n20,45\n30,31\n40,67\n50,55\n60,78\n70,62\n80,89\n90,74\n100,95\n15,34\n25,52\n35,41\n45,69\n55,58\n65,80` },
+  bubble:     { fmt: 'csv', data: `x,y,size\n10,20,30\n20,40,60\n30,10,20\n40,50,80\n50,30,50\n60,70,40\n70,20,90\n80,60,35\n90,40,70\n100,80,55` },
+  histogram:  { fmt: 'csv', data: `Label,Value\nA,23\nB,45\nC,12\nD,67\nE,34\nF,89\nG,56\nH,78\nI,23\nJ,45\nK,90\nL,34\nM,67\nN,12\nO,56\nP,78\nQ,34\nR,89\nS,45\nT,67` },
+  treemap:    { fmt: 'csv', data: `Name,Size\nReact,234\nVue,178\nAngular,156\nSvelte,89\nNext.js,312\nNuxt,145\nGatsby,67\nRemix,123\nAstro,98\nSolidJS,56` },
+  sankey:     { fmt: 'csv', data: `source,target,value\nVisit,Bounce,1800\nVisit,Sign Up,900\nVisit,Browse,1400\nSign Up,Purchase,600\nSign Up,Drop Off,300\nBrowse,Purchase,800\nBrowse,Drop Off,600\nPurchase,Return,400\nPurchase,One-time,1000` },
+  chord:      { fmt: 'json', data: JSON.stringify({"groups":["Americas","Europe","Asia","Africa"],"matrix":[[0,25,40,15],[25,0,30,10],[40,30,0,20],[15,10,20,0]]}, null, 2) },
+  force:      { fmt: 'json', data: JSON.stringify({"nodes":[{"id":"React","group":1},{"id":"Vue","group":1},{"id":"Angular","group":1},{"id":"Node.js","group":2},{"id":"Express","group":2},{"id":"Django","group":3},{"id":"Flask","group":3},{"id":"PostgreSQL","group":4},{"id":"MongoDB","group":4}],"links":[{"source":"React","target":"Node.js","value":3},{"source":"Vue","target":"Node.js","value":2},{"source":"Angular","target":"Node.js","value":2},{"source":"Node.js","target":"Express","value":4},{"source":"Django","target":"PostgreSQL","value":3},{"source":"Flask","target":"PostgreSQL","value":2},{"source":"Flask","target":"MongoDB","value":2},{"source":"React","target":"PostgreSQL","value":1},{"source":"Vue","target":"MongoDB","value":1}]}, null, 2) },
+  sunburst:   { fmt: 'json', data: JSON.stringify({"name":"Tech","children":[{"name":"Frontend","children":[{"name":"React","value":40},{"name":"Vue","value":25},{"name":"Angular","value":20},{"name":"Svelte","value":15}]},{"name":"Backend","children":[{"name":"Node.js","value":35},{"name":"Python","value":30},{"name":"Go","value":20},{"name":"Java","value":15}]},{"name":"Mobile","children":[{"name":"iOS","value":45},{"name":"Android","value":40},{"name":"Flutter","value":15}]}]}, null, 2) },
+  heatmap:    { fmt: 'csv', data: `Day,Hour,Value\nMon,9,12\nMon,10,45\nMon,11,67\nMon,12,34\nMon,13,23\nMon,14,56\nMon,15,78\nTue,9,34\nTue,10,67\nTue,11,89\nTue,12,45\nTue,13,12\nTue,14,78\nTue,15,56\nWed,9,56\nWed,10,23\nWed,11,45\nWed,12,67\nWed,13,89\nWed,14,34\nWed,15,12\nThu,9,23\nThu,10,78\nThu,11,34\nThu,12,89\nThu,13,56\nThu,14,45\nThu,15,67\nFri,9,67\nFri,10,45\nFri,11,23\nFri,12,56\nFri,13,78\nFri,14,12\nFri,15,89` },
+  radar:      { fmt: 'csv', data: `Axis,Score\nSpeed,85\nPower,72\nAgility,91\nDefense,64\nStamina,78\nTechnique,88` },
+  boxplot:    { fmt: 'csv', data: `Group,Value\nA,12\nA,18\nA,15\nA,22\nA,9\nA,25\nA,14\nA,19\nB,30\nB,35\nB,28\nB,42\nB,38\nB,25\nB,33\nB,40\nC,5\nC,8\nC,12\nC,6\nC,15\nC,9\nC,7\nC,11` },
+  streamgraph:{ fmt: 'csv', data: `Month,React,Vue,Angular,Svelte\nJan,400,200,300,50\nFeb,450,220,280,70\nMar,500,250,260,90\nApr,520,270,240,110\nMay,600,300,220,130\nJun,650,330,200,160\nJul,700,360,190,190\nAug,720,380,180,220\nSep,750,400,170,250\nOct,780,420,160,280\nNov,800,450,150,300\nDec,850,480,140,330` },
+  waterfall:  { fmt: 'csv', data: `Label,Value\nRevenue,500\nCOGS,-150\nGross Profit,0\nMarketing,-80\nSalaries,-120\nRent,-40\nOther,-30\nNet Income,0` },
+};
+
+function loadSample() {
+  const s = SAMPLES[chartType];
+  if (!s) return;
+  document.getElementById('data-input').value = s.data;
+  document.getElementById('data-format').value = s.fmt;
+  render();
+}
 
 // ── PARSE DATA ────────────────────────────────────────────────────────────────
 function parseData() {
@@ -727,7 +675,7 @@ function parseData() {
   const fmt = document.getElementById('data-format').value;
 
   if (fmt === 'json') {
-    try { return JSON.parse(raw); } catch(e) { return []; }
+    try { return JSON.parse(raw); } catch(e) { return null; }
   }
 
   const lines = raw.split('\n').filter(l => l.trim());
@@ -745,15 +693,13 @@ function parseData() {
   });
 }
 
-// ── GET CONFIG ───────────────────────────────────────────────────────────────
+// ── CONFIG ────────────────────────────────────────────────────────────────────
 function getConfig() {
-  const customColor = document.getElementById('custom-color').value;
-  const palette = PALETTES[activePalette];
   return {
-    width:      +document.getElementById('chart-width').value  || 600,
-    height:     +document.getElementById('chart-height').value || 380,
+    width:      +document.getElementById('chart-width').value  || 640,
+    height:     +document.getElementById('chart-height').value || 400,
     title:      document.getElementById('chart-title').value,
-    colors:     [customColor, ...palette.filter(c => c !== customColor)],
+    colors:     PALETTES[activePalette],
     opacity:    +document.getElementById('bar-opacity').value,
     radius:     +document.getElementById('bar-radius').value,
     showGrid:   document.getElementById('show-grid').checked,
@@ -766,137 +712,148 @@ function getConfig() {
 
 // ── TOOLTIP ───────────────────────────────────────────────────────────────────
 const tooltip = document.getElementById('tooltip');
-
 function showTip(html, event) {
   tooltip.innerHTML = html;
   tooltip.style.display = 'block';
-  moveTip(event);
-}
-
-function moveTip(event) {
   tooltip.style.left = (event.clientX + 14) + 'px';
   tooltip.style.top  = (event.clientY - 10) + 'px';
 }
-
 function hideTip() { tooltip.style.display = 'none'; }
 
-// ── RENDER ────────────────────────────────────────────────────────────────────
+// ── DISPATCH ──────────────────────────────────────────────────────────────────
+const RENDERERS = {
+  bar: renderBar, line: renderLine, area: renderArea,
+  pie: renderPie, donut: renderDonut, scatter: renderScatter,
+  bubble: renderBubble, histogram: renderHistogram, treemap: renderTreemap,
+  sankey: renderSankey, chord: renderChord, force: renderForce,
+  sunburst: renderSunburst, heatmap: renderHeatmap, radar: renderRadar,
+  boxplot: renderBoxplot, streamgraph: renderStreamgraph, waterfall: renderWaterfall,
+};
+
 function render() {
   const data = parseData();
   const cfg  = getConfig();
   const container = document.getElementById('chart-container');
   container.innerHTML = '';
 
-  if (!data.length) {
-    container.innerHTML = '<div class="empty-state" style="padding:60px 80px"><div>No data — check your input format.</div></div>';
+  if (data === null || (Array.isArray(data) && !data.length)) {
+    container.innerHTML = '<div class="empty-state" style="padding:60px 80px"><div>No data — check format hint above.</div></div>';
     return;
   }
 
-  const fns = {
-    bar: renderBar, line: renderLine, area: renderArea,
-    pie: renderPie, donut: renderDonut, scatter: renderScatter,
-    histogram: renderHistogram, treemap: renderTreemap, bubble: renderBubble,
-  };
-
-  const fn = fns[chartType];
+  const fn = RENDERERS[chartType];
   if (fn) {
-    fn(container, data, cfg);
-    generateCode(data, cfg);
+    try {
+      fn(container, data, cfg);
+      generateCode(data, cfg);
+    } catch(e) {
+      container.innerHTML = `<div class="empty-state" style="padding:40px"><div style="color:#f87171">Error: ${e.message}</div></div>`;
+    }
   }
 }
 
-// ── MARGIN HELPER ─────────────────────────────────────────────────────────────
+// ── HELPERS ───────────────────────────────────────────────────────────────────
 function margins(cfg) {
-  return {
-    top:    cfg.title ? 40 : 20,
-    right:  20,
-    bottom: 50,
-    left:   55,
-  };
+  return { top: cfg.title ? 44 : 20, right: 24, bottom: 52, left: 58 };
 }
 
-// ── BAR CHART ─────────────────────────────────────────────────────────────────
+function addBackground(svg, W, H, cfg) {
+  svg.append('rect').attr('width', W).attr('height', H)
+    .attr('fill', cfg.darkBg ? '#1a1d27' : '#f8fafc').attr('rx', 12);
+}
+
+function addTitle(svg, W, cfg) {
+  svg.append('text')
+    .attr('x', W / 2).attr('y', 26)
+    .attr('text-anchor', 'middle').attr('font-size', '14px').attr('font-weight', '600')
+    .attr('fill', cfg.darkBg ? '#e2e8f0' : '#1e293b')
+    .text(cfg.title);
+}
+
+function addGrid(g, y, w, cfg) {
+  g.append('g').call(d3.axisLeft(y).tickSize(-w).tickFormat(''))
+    .call(g => g.select('.domain').remove())
+    .call(g => g.selectAll('line').attr('stroke', cfg.darkBg ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.07)'));
+}
+
+function addAxes(g, x, y, h, cfg) {
+  const tc = cfg.darkBg ? '#64748b' : '#94a3b8';
+  g.append('g').attr('transform', `translate(0,${h})`)
+    .call(d3.axisBottom(x).tickSize(0).tickPadding(8))
+    .call(g => g.select('.domain').attr('stroke', tc))
+    .call(g => g.selectAll('text').attr('fill', tc).attr('font-size', '11px'));
+  g.append('g')
+    .call(d3.axisLeft(y).ticks(5).tickSize(0).tickPadding(8))
+    .call(g => g.select('.domain').attr('stroke', tc))
+    .call(g => g.selectAll('text').attr('fill', tc).attr('font-size', '11px'));
+}
+
+function tickColor(cfg) { return cfg.darkBg ? '#64748b' : '#94a3b8'; }
+function textColor(cfg) { return cfg.darkBg ? '#94a3b8' : '#475569'; }
+
+// ── BAR ───────────────────────────────────────────────────────────────────────
 function renderBar(container, data, cfg) {
   const m = margins(cfg);
   const W = cfg.width, H = cfg.height;
-  const w = W - m.left - m.right;
-  const h = H - m.top - m.bottom;
-
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
   const keys = Object.keys(data[0]);
-  const labelKey = keys[0];
-  const valueKey = keys[1] || keys[0];
+  const lk = keys[0], vk = keys[1] || keys[0];
 
-  const svg = d3.select(container).append('svg')
-    .attr('width', W).attr('height', H);
-
+  const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
   addBackground(svg, W, H, cfg);
-
   const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
 
-  const x = d3.scaleBand().domain(data.map(d => d[labelKey])).range([0, w]).padding(0.25);
-  const y = d3.scaleLinear().domain([0, d3.max(data, d => +d[valueKey]) * 1.1]).range([h, 0]);
+  const x = d3.scaleBand().domain(data.map(d => d[lk])).range([0, w]).padding(0.25);
+  const y = d3.scaleLinear().domain([0, d3.max(data, d => +d[vk]) * 1.1]).range([h, 0]);
 
-  if (cfg.showGrid) addGrid(g, y, w, h, cfg);
-  addAxes(g, x, y, w, h, cfg, labelKey, valueKey);
+  if (cfg.showGrid) addGrid(g, y, w, cfg);
+  addAxes(g, x, y, h, cfg);
   if (cfg.title) addTitle(svg, W, cfg);
 
   const bars = g.selectAll('.bar').data(data).enter().append('rect')
-    .attr('class', 'bar')
-    .attr('x', d => x(d[labelKey]))
-    .attr('width', x.bandwidth())
-    .attr('rx', cfg.radius)
-    .attr('fill', (_, i) => cfg.colors[i % cfg.colors.length])
-    .attr('opacity', cfg.opacity)
-    .on('mousemove', (event, d) => showTip(`<b>${d[labelKey]}</b><br>${valueKey}: ${d[valueKey].toLocaleString()}`, event))
+    .attr('x', d => x(d[lk])).attr('width', x.bandwidth()).attr('rx', cfg.radius)
+    .attr('fill', (_, i) => cfg.colors[i % cfg.colors.length]).attr('opacity', cfg.opacity)
+    .on('mousemove', (e, d) => showTip(`<b>${d[lk]}</b><br>${vk}: ${(+d[vk]).toLocaleString()}`, e))
     .on('mouseleave', hideTip);
 
   if (cfg.animate) {
     bars.attr('y', h).attr('height', 0)
-      .transition().duration(600).delay((_, i) => i * 50).ease(d3.easeCubicOut)
-      .attr('y', d => y(+d[valueKey])).attr('height', d => h - y(+d[valueKey]));
+      .transition().duration(600).delay((_, i) => i * 45).ease(d3.easeCubicOut)
+      .attr('y', d => y(+d[vk])).attr('height', d => h - y(+d[vk]));
   } else {
-    bars.attr('y', d => y(+d[valueKey])).attr('height', d => h - y(+d[valueKey]));
+    bars.attr('y', d => y(+d[vk])).attr('height', d => h - y(+d[vk]));
   }
 
   if (cfg.showLabels) {
-    g.selectAll('.label').data(data).enter().append('text')
-      .attr('x', d => x(d[labelKey]) + x.bandwidth() / 2)
-      .attr('y', d => y(+d[valueKey]) - 5)
-      .attr('text-anchor', 'middle')
-      .attr('font-size', '11px')
-      .attr('fill', '#94a3b8')
-      .text(d => d[valueKey].toLocaleString());
+    g.selectAll('.lbl').data(data).enter().append('text')
+      .attr('x', d => x(d[lk]) + x.bandwidth() / 2).attr('y', d => y(+d[vk]) - 5)
+      .attr('text-anchor', 'middle').attr('font-size', '11px').attr('fill', textColor(cfg))
+      .text(d => (+d[vk]).toLocaleString());
   }
 }
 
-// ── LINE CHART ────────────────────────────────────────────────────────────────
+// ── LINE ──────────────────────────────────────────────────────────────────────
 function renderLine(container, data, cfg) {
   const m = margins(cfg);
   const W = cfg.width, H = cfg.height;
-  const w = W - m.left - m.right;
-  const h = H - m.top - m.bottom;
-
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
   const keys = Object.keys(data[0]);
-  const labelKey = keys[0], valueKey = keys[1] || keys[0];
+  const lk = keys[0], vk = keys[1] || keys[0];
 
   const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
   addBackground(svg, W, H, cfg);
   const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
 
-  const x = d3.scalePoint().domain(data.map(d => d[labelKey])).range([0, w]);
-  const y = d3.scaleLinear().domain([0, d3.max(data, d => +d[valueKey]) * 1.1]).range([h, 0]);
+  const x = d3.scalePoint().domain(data.map(d => d[lk])).range([0, w]);
+  const y = d3.scaleLinear().domain([0, d3.max(data, d => +d[vk]) * 1.1]).range([h, 0]);
 
-  if (cfg.showGrid) addGrid(g, y, w, h, cfg);
-  addAxes(g, x, y, w, h, cfg, labelKey, valueKey);
+  if (cfg.showGrid) addGrid(g, y, w, cfg);
+  addAxes(g, x, y, h, cfg);
   if (cfg.title) addTitle(svg, W, cfg);
 
-  const line = d3.line().x(d => x(d[labelKey])).y(d => y(+d[valueKey])).curve(d3.curveMonotoneX);
-
+  const line = d3.line().x(d => x(d[lk])).y(d => y(+d[vk])).curve(d3.curveMonotoneX);
   const path = g.append('path').datum(data)
-    .attr('fill', 'none')
-    .attr('stroke', cfg.colors[0])
-    .attr('stroke-width', 2.5)
-    .attr('d', line);
+    .attr('fill', 'none').attr('stroke', cfg.colors[0]).attr('stroke-width', 2.5).attr('d', line);
 
   if (cfg.animate) {
     const len = path.node().getTotalLength();
@@ -905,45 +862,44 @@ function renderLine(container, data, cfg) {
   }
 
   g.selectAll('.dot').data(data).enter().append('circle')
-    .attr('cx', d => x(d[labelKey])).attr('cy', d => y(+d[valueKey]))
-    .attr('r', 4).attr('fill', cfg.colors[0]).attr('stroke', cfg.darkBg ? '#1a1d27' : '#fff').attr('stroke-width', 2)
-    .on('mousemove', (event, d) => showTip(`<b>${d[labelKey]}</b><br>${valueKey}: ${d[valueKey].toLocaleString()}`, event))
+    .attr('cx', d => x(d[lk])).attr('cy', d => y(+d[vk]))
+    .attr('r', 4).attr('fill', cfg.colors[0])
+    .attr('stroke', cfg.darkBg ? '#1a1d27' : '#fff').attr('stroke-width', 2)
+    .on('mousemove', (e, d) => showTip(`<b>${d[lk]}</b><br>${vk}: ${d[vk]}`, e))
     .on('mouseleave', hideTip);
 }
 
-// ── AREA CHART ────────────────────────────────────────────────────────────────
+// ── AREA ──────────────────────────────────────────────────────────────────────
 function renderArea(container, data, cfg) {
   const m = margins(cfg);
   const W = cfg.width, H = cfg.height;
-  const w = W - m.left - m.right;
-  const h = H - m.top - m.bottom;
-
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
   const keys = Object.keys(data[0]);
-  const labelKey = keys[0], valueKey = keys[1] || keys[0];
+  const lk = keys[0], vk = keys[1] || keys[0];
 
   const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
   addBackground(svg, W, H, cfg);
   const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
 
-  const x = d3.scalePoint().domain(data.map(d => d[labelKey])).range([0, w]);
-  const y = d3.scaleLinear().domain([0, d3.max(data, d => +d[valueKey]) * 1.1]).range([h, 0]);
+  const x = d3.scalePoint().domain(data.map(d => d[lk])).range([0, w]);
+  const y = d3.scaleLinear().domain([0, d3.max(data, d => +d[vk]) * 1.1]).range([h, 0]);
 
-  if (cfg.showGrid) addGrid(g, y, w, h, cfg);
-  addAxes(g, x, y, w, h, cfg, labelKey, valueKey);
+  if (cfg.showGrid) addGrid(g, y, w, cfg);
+  addAxes(g, x, y, h, cfg);
   if (cfg.title) addTitle(svg, W, cfg);
 
   const defs = svg.append('defs');
-  const grad = defs.append('linearGradient').attr('id', 'area-grad').attr('x1','0').attr('x2','0').attr('y1','0').attr('y2','1');
+  const grad = defs.append('linearGradient').attr('id', 'ag').attr('x1','0').attr('x2','0').attr('y1','0').attr('y2','1');
   grad.append('stop').attr('offset','0%').attr('stop-color', cfg.colors[0]).attr('stop-opacity', 0.5);
   grad.append('stop').attr('offset','100%').attr('stop-color', cfg.colors[0]).attr('stop-opacity', 0.02);
 
-  const areaFn = d3.area().x(d => x(d[labelKey])).y0(h).y1(d => y(+d[valueKey])).curve(d3.curveMonotoneX);
-  const lineFn = d3.line().x(d => x(d[labelKey])).y(d => y(+d[valueKey])).curve(d3.curveMonotoneX);
-
-  g.append('path').datum(data).attr('fill', 'url(#area-grad)').attr('d', areaFn);
+  g.append('path').datum(data)
+    .attr('fill', 'url(#ag)')
+    .attr('d', d3.area().x(d => x(d[lk])).y0(h).y1(d => y(+d[vk])).curve(d3.curveMonotoneX));
 
   const path = g.append('path').datum(data)
-    .attr('fill', 'none').attr('stroke', cfg.colors[0]).attr('stroke-width', 2.5).attr('d', lineFn);
+    .attr('fill', 'none').attr('stroke', cfg.colors[0]).attr('stroke-width', 2.5)
+    .attr('d', d3.line().x(d => x(d[lk])).y(d => y(+d[vk])).curve(d3.curveMonotoneX));
 
   if (cfg.animate) {
     const len = path.node().getTotalLength();
@@ -952,49 +908,44 @@ function renderArea(container, data, cfg) {
   }
 
   g.selectAll('.dot').data(data).enter().append('circle')
-    .attr('cx', d => x(d[labelKey])).attr('cy', d => y(+d[valueKey]))
-    .attr('r', 3.5).attr('fill', cfg.colors[0]).attr('stroke', cfg.darkBg ? '#1a1d27' : '#fff').attr('stroke-width', 2)
-    .on('mousemove', (event, d) => showTip(`<b>${d[labelKey]}</b><br>${valueKey}: ${d[valueKey].toLocaleString()}`, event))
+    .attr('cx', d => x(d[lk])).attr('cy', d => y(+d[vk])).attr('r', 3.5)
+    .attr('fill', cfg.colors[0]).attr('stroke', cfg.darkBg ? '#1a1d27' : '#fff').attr('stroke-width', 2)
+    .on('mousemove', (e, d) => showTip(`<b>${d[lk]}</b><br>${vk}: ${d[vk]}`, e))
     .on('mouseleave', hideTip);
 }
 
 // ── PIE / DONUT ───────────────────────────────────────────────────────────────
 function renderPieDonut(container, data, cfg, isDonut) {
   const W = cfg.width, H = cfg.height;
-  const R = Math.min(W, H) / 2 - 20;
+  const R = Math.min(W, H) / 2 - (cfg.showLegend ? 80 : 24);
   const inner = isDonut ? R * 0.5 : 0;
-
   const keys = Object.keys(data[0]);
-  const labelKey = keys[0], valueKey = keys[1] || keys[0];
+  const lk = keys[0], vk = keys[1] || keys[0];
 
   const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
   addBackground(svg, W, H, cfg);
   if (cfg.title) addTitle(svg, W, cfg);
 
-  const g = svg.append('g').attr('transform', `translate(${W/2},${H/2 + (cfg.title ? 15 : 0)})`);
-
-  const pie = d3.pie().value(d => +d[valueKey]).sort(null);
+  const g = svg.append('g').attr('transform', `translate(${W/2 - (cfg.showLegend?60:0)},${H/2 + (cfg.title?14:0)})`);
+  const pie = d3.pie().value(d => +d[vk]).sort(null);
   const arc = d3.arc().innerRadius(inner).outerRadius(R);
-  const arcHover = d3.arc().innerRadius(inner).outerRadius(R + 8);
+  const arcH = d3.arc().innerRadius(inner).outerRadius(R + 8);
 
-  const slices = g.selectAll('.arc').data(pie(data)).enter().append('g').attr('class', 'arc');
+  const slices = g.selectAll('.arc').data(pie(data)).enter().append('g');
+  const total = d3.sum(data, d => +d[vk]);
 
   const paths = slices.append('path')
     .attr('fill', (_, i) => cfg.colors[i % cfg.colors.length])
     .attr('opacity', cfg.opacity)
     .attr('stroke', cfg.darkBg ? '#1a1d27' : '#fff').attr('stroke-width', 2)
-    .on('mousemove', (event, d) => showTip(`<b>${d.data[labelKey]}</b><br>${valueKey}: ${d.data[valueKey].toLocaleString()}<br>${(d.data[valueKey] / d3.sum(data, r => +r[valueKey]) * 100).toFixed(1)}%`, event))
+    .on('mousemove', (e, d) => showTip(`<b>${d.data[lk]}</b><br>${vk}: ${d.data[vk].toLocaleString()}<br>${((d.data[vk]/total)*100).toFixed(1)}%`, e))
     .on('mouseleave', hideTip)
-    .on('mouseover', function(event, d) {
-      d3.select(this).transition().duration(150).attr('d', arcHover);
-    })
-    .on('mouseout', function() {
-      d3.select(this).transition().duration(150).attr('d', arc);
-    });
+    .on('mouseover', function() { d3.select(this).transition().duration(120).attr('d', arcH); })
+    .on('mouseout', function() { d3.select(this).transition().duration(120).attr('d', arc); });
 
   if (cfg.animate) {
     paths.transition().duration(800).attrTween('d', function(d) {
-      const i = d3.interpolate({ startAngle: 0, endAngle: 0 }, d);
+      const i = d3.interpolate({startAngle:0,endAngle:0}, d);
       return t => arc(i(t));
     });
   } else {
@@ -1002,116 +953,119 @@ function renderPieDonut(container, data, cfg, isDonut) {
   }
 
   if (cfg.showLabels) {
-    const labelArc = d3.arc().innerRadius(R * 0.7).outerRadius(R * 0.7);
+    const la = d3.arc().innerRadius(R * 0.72).outerRadius(R * 0.72);
     slices.append('text')
-      .attr('transform', d => `translate(${labelArc.centroid(d)})`)
-      .attr('text-anchor', 'middle').attr('font-size', '11px').attr('fill', '#e2e8f0')
-      .text(d => d.data[valueKey] > 0 ? d.data[labelKey] : '');
+      .attr('transform', d => `translate(${la.centroid(d)})`)
+      .attr('text-anchor', 'middle').attr('font-size', '10px').attr('fill', '#e2e8f0')
+      .text(d => d.data[vk] / total > 0.04 ? d.data[lk] : '');
   }
 
-  if (cfg.showLegend) addPieLegend(svg, data, cfg, labelKey, valueKey);
+  if (cfg.showLegend) {
+    const lx = W / 2 + R - 20, ly = H / 2 - data.length * 9;
+    data.forEach((d, i) => {
+      svg.append('rect').attr('x', lx).attr('y', ly + i * 20).attr('width', 10).attr('height', 10).attr('rx', 2)
+        .attr('fill', cfg.colors[i % cfg.colors.length]);
+      svg.append('text').attr('x', lx + 14).attr('y', ly + i * 20 + 9)
+        .attr('font-size', '11px').attr('fill', textColor(cfg))
+        .text(`${d[lk]} (${((+d[vk]/total)*100).toFixed(0)}%)`);
+    });
+  }
 }
 
-function renderPie(container, data, cfg) { renderPieDonut(container, data, cfg, false); }
-function renderDonut(container, data, cfg) { renderPieDonut(container, data, cfg, true); }
+function renderPie(c, d, cfg) { renderPieDonut(c, d, cfg, false); }
+function renderDonut(c, d, cfg) { renderPieDonut(c, d, cfg, true); }
 
 // ── SCATTER ───────────────────────────────────────────────────────────────────
 function renderScatter(container, data, cfg) {
   const m = margins(cfg);
   const W = cfg.width, H = cfg.height;
-  const w = W - m.left - m.right;
-  const h = H - m.top - m.bottom;
-
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
   const keys = Object.keys(data[0]);
-  const xKey = keys[0], yKey = keys[1] || keys[0];
+  const xk = keys[0], yk = keys[1] || keys[0];
 
   const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
   addBackground(svg, W, H, cfg);
   const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
 
-  const x = d3.scaleLinear().domain(d3.extent(data, d => +d[xKey])).nice().range([0, w]);
-  const y = d3.scaleLinear().domain(d3.extent(data, d => +d[yKey])).nice().range([h, 0]);
+  const x = d3.scaleLinear().domain(d3.extent(data, d => +d[xk])).nice().range([0, w]);
+  const y = d3.scaleLinear().domain(d3.extent(data, d => +d[yk])).nice().range([h, 0]);
 
-  if (cfg.showGrid) addGrid(g, y, w, h, cfg);
-  addAxes(g, x, y, w, h, cfg, xKey, yKey);
+  if (cfg.showGrid) addGrid(g, y, w, cfg);
+  addAxes(g, x, y, h, cfg);
   if (cfg.title) addTitle(svg, W, cfg);
 
   g.selectAll('.dot').data(data).enter().append('circle')
-    .attr('r', 0)
-    .attr('cx', d => x(+d[xKey])).attr('cy', d => y(+d[yKey]))
+    .attr('cx', d => x(+d[xk])).attr('cy', d => y(+d[yk])).attr('r', 0)
     .attr('fill', cfg.colors[0]).attr('opacity', cfg.opacity)
-    .on('mousemove', (event, d) => showTip(`${xKey}: ${d[xKey]}<br>${yKey}: ${d[yKey]}`, event))
+    .on('mousemove', (e, d) => showTip(`${xk}: ${d[xk]}<br>${yk}: ${d[yk]}`, e))
     .on('mouseleave', hideTip)
-    .transition().duration(cfg.animate ? 500 : 0).delay((_, i) => cfg.animate ? i * 20 : 0)
-    .attr('r', 5);
+    .transition().duration(cfg.animate ? 400 : 0).delay((_, i) => cfg.animate ? i * 15 : 0).attr('r', 5);
 }
 
 // ── BUBBLE ────────────────────────────────────────────────────────────────────
 function renderBubble(container, data, cfg) {
   const m = margins(cfg);
   const W = cfg.width, H = cfg.height;
-  const w = W - m.left - m.right;
-  const h = H - m.top - m.bottom;
-
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
   const keys = Object.keys(data[0]);
-  const xKey = keys[0], yKey = keys[1] || keys[0], sKey = keys[2] || keys[1] || keys[0];
+  const xk = keys[0], yk = keys[1] || keys[0], sk = keys[2] || keys[1] || keys[0];
 
   const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
   addBackground(svg, W, H, cfg);
   const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
 
-  const x = d3.scaleLinear().domain(d3.extent(data, d => +d[xKey])).nice().range([0, w]);
-  const y = d3.scaleLinear().domain(d3.extent(data, d => +d[yKey])).nice().range([h, 0]);
-  const r = d3.scaleSqrt().domain([0, d3.max(data, d => +d[sKey])]).range([4, 40]);
+  const x = d3.scaleLinear().domain(d3.extent(data, d => +d[xk])).nice().range([0, w]);
+  const y = d3.scaleLinear().domain(d3.extent(data, d => +d[yk])).nice().range([h, 0]);
+  const r = d3.scaleSqrt().domain([0, d3.max(data, d => +d[sk])]).range([4, 40]);
 
-  if (cfg.showGrid) addGrid(g, y, w, h, cfg);
-  addAxes(g, x, y, w, h, cfg, xKey, yKey);
+  if (cfg.showGrid) addGrid(g, y, w, cfg);
+  addAxes(g, x, y, h, cfg);
   if (cfg.title) addTitle(svg, W, cfg);
 
-  g.selectAll('.bubble').data(data).enter().append('circle')
-    .attr('cx', d => x(+d[xKey])).attr('cy', d => y(+d[yKey]))
-    .attr('r', 0)
+  g.selectAll('.bub').data(data).enter().append('circle')
+    .attr('cx', d => x(+d[xk])).attr('cy', d => y(+d[yk])).attr('r', 0)
     .attr('fill', (_, i) => cfg.colors[i % cfg.colors.length]).attr('opacity', cfg.opacity)
-    .on('mousemove', (event, d) => showTip(`${xKey}: ${d[xKey]}<br>${yKey}: ${d[yKey]}<br>${sKey}: ${d[sKey]}`, event))
+    .on('mousemove', (e, d) => showTip(`${xk}: ${d[xk]}<br>${yk}: ${d[yk]}<br>${sk}: ${d[sk]}`, e))
     .on('mouseleave', hideTip)
-    .transition().duration(cfg.animate ? 600 : 0).ease(d3.easeElasticOut)
-    .attr('r', d => r(+d[sKey]));
+    .transition().duration(cfg.animate ? 600 : 0).ease(d3.easeElasticOut).attr('r', d => r(+d[sk]));
 }
 
-// ── HISTOGRAM ─────────────────────────────────────────────────────────────────
+// ── HISTOGRAM ────────────────────────────────────────────────────────────────
 function renderHistogram(container, data, cfg) {
   const m = margins(cfg);
   const W = cfg.width, H = cfg.height;
-  const w = W - m.left - m.right;
-  const h = H - m.top - m.bottom;
-
-  const keys = Object.keys(data[0]);
-  const valueKey = keys[1] || keys[0];
-  const values = data.map(d => +d[valueKey]).filter(v => !isNaN(v));
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
+  const vk = Object.keys(data[0])[1] || Object.keys(data[0])[0];
+  const vals = data.map(d => +d[vk]).filter(v => !isNaN(v));
 
   const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
   addBackground(svg, W, H, cfg);
   const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
 
-  const x = d3.scaleLinear().domain(d3.extent(values)).nice().range([0, w]);
-  const bins = d3.histogram().domain(x.domain()).thresholds(x.ticks(10))(values);
+  const x = d3.scaleLinear().domain(d3.extent(vals)).nice().range([0, w]);
+  const bins = d3.histogram().domain(x.domain()).thresholds(x.ticks(12))(vals);
   const y = d3.scaleLinear().domain([0, d3.max(bins, b => b.length)]).nice().range([h, 0]);
 
-  if (cfg.showGrid) addGrid(g, y, w, h, cfg);
-  addLinearAxes(g, x, y, w, h, cfg, valueKey, 'Count');
+  if (cfg.showGrid) addGrid(g, y, w, cfg);
+  const tc = tickColor(cfg);
+  g.append('g').attr('transform', `translate(0,${h})`)
+    .call(d3.axisBottom(x).ticks(8).tickSize(0).tickPadding(8))
+    .call(g => g.select('.domain').attr('stroke', tc))
+    .call(g => g.selectAll('text').attr('fill', tc).attr('font-size', '11px'));
+  g.append('g').call(d3.axisLeft(y).ticks(5).tickSize(0).tickPadding(8))
+    .call(g => g.select('.domain').attr('stroke', tc))
+    .call(g => g.selectAll('text').attr('fill', tc).attr('font-size', '11px'));
   if (cfg.title) addTitle(svg, W, cfg);
 
   const bars = g.selectAll('.bin').data(bins).enter().append('rect')
-    .attr('x', d => x(d.x0) + 1)
-    .attr('width', d => Math.max(0, x(d.x1) - x(d.x0) - 2))
-    .attr('rx', cfg.radius)
-    .attr('fill', cfg.colors[0]).attr('opacity', cfg.opacity)
-    .on('mousemove', (event, d) => showTip(`Range: ${d.x0.toFixed(1)} – ${d.x1.toFixed(1)}<br>Count: ${d.length}`, event))
+    .attr('x', d => x(d.x0) + 1).attr('width', d => Math.max(0, x(d.x1) - x(d.x0) - 2))
+    .attr('rx', cfg.radius).attr('fill', cfg.colors[0]).attr('opacity', cfg.opacity)
+    .on('mousemove', (e, d) => showTip(`${d.x0.toFixed(1)} – ${d.x1.toFixed(1)}<br>Count: ${d.length}`, e))
     .on('mouseleave', hideTip);
 
   if (cfg.animate) {
     bars.attr('y', h).attr('height', 0)
-      .transition().duration(600).delay((_, i) => i * 40).ease(d3.easeCubicOut)
+      .transition().duration(500).delay((_, i) => i * 35).ease(d3.easeCubicOut)
       .attr('y', d => y(d.length)).attr('height', d => h - y(d.length));
   } else {
     bars.attr('y', d => y(d.length)).attr('height', d => h - y(d.length));
@@ -1121,274 +1075,612 @@ function renderHistogram(container, data, cfg) {
 // ── TREEMAP ───────────────────────────────────────────────────────────────────
 function renderTreemap(container, data, cfg) {
   const W = cfg.width, H = cfg.height;
-  const topMargin = cfg.title ? 40 : 10;
-
+  const top = cfg.title ? 44 : 10;
   const keys = Object.keys(data[0]);
-  const labelKey = keys[0], valueKey = keys[1] || keys[0];
+  const lk = keys[0], vk = keys[1] || keys[0];
 
-  const root = d3.hierarchy({ children: data })
-    .sum(d => +d[valueKey] || 0)
-    .sort((a, b) => b.value - a.value);
-
-  d3.treemap().size([W, H - topMargin]).padding(2)(root);
+  const root = d3.hierarchy({ children: data }).sum(d => +d[vk] || 0).sort((a,b) => b.value - a.value);
+  d3.treemap().size([W, H - top]).padding(2)(root);
 
   const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
   addBackground(svg, W, H, cfg);
   if (cfg.title) addTitle(svg, W, cfg);
 
-  const g = svg.append('g').attr('transform', `translate(0,${topMargin})`);
-
+  const g = svg.append('g').attr('transform', `translate(0,${top})`);
   const cells = g.selectAll('.cell').data(root.leaves()).enter().append('g')
     .attr('transform', d => `translate(${d.x0},${d.y0})`);
 
   cells.append('rect')
-    .attr('width', d => d.x1 - d.x0)
-    .attr('height', d => d.y1 - d.y0)
+    .attr('width', d => d.x1 - d.x0).attr('height', d => d.y1 - d.y0)
     .attr('rx', cfg.radius)
     .attr('fill', (_, i) => cfg.colors[i % cfg.colors.length])
     .attr('opacity', cfg.animate ? 0 : cfg.opacity)
-    .on('mousemove', (event, d) => showTip(`<b>${d.data[labelKey]}</b><br>${valueKey}: ${d.data[valueKey].toLocaleString()}`, event))
+    .on('mousemove', (e, d) => showTip(`<b>${d.data[lk]}</b><br>${vk}: ${d.data[vk].toLocaleString()}`, e))
     .on('mouseleave', hideTip)
-    .transition().duration(cfg.animate ? 500 : 0).delay((_, i) => cfg.animate ? i * 40 : 0)
+    .transition().duration(cfg.animate ? 500 : 0).delay((_, i) => cfg.animate ? i * 35 : 0)
     .attr('opacity', cfg.opacity);
 
   cells.filter(d => d.x1 - d.x0 > 40).append('text')
-    .attr('x', 6).attr('y', 18)
-    .attr('font-size', '11px').attr('fill', 'rgba(255,255,255,0.9)')
-    .text(d => d.data[labelKey]);
-
+    .attr('x', 6).attr('y', 18).attr('font-size', '11px').attr('fill', 'rgba(255,255,255,0.9)')
+    .text(d => d.data[lk]);
   cells.filter(d => d.x1 - d.x0 > 40 && d.y1 - d.y0 > 30).append('text')
-    .attr('x', 6).attr('y', 32)
-    .attr('font-size', '10px').attr('fill', 'rgba(255,255,255,0.6)')
-    .text(d => d.data[valueKey].toLocaleString());
+    .attr('x', 6).attr('y', 32).attr('font-size', '10px').attr('fill', 'rgba(255,255,255,0.6)')
+    .text(d => (+d.data[vk]).toLocaleString());
 }
 
-// ── HELPERS ───────────────────────────────────────────────────────────────────
-function addBackground(svg, W, H, cfg) {
-  svg.append('rect')
-    .attr('width', W).attr('height', H)
-    .attr('fill', cfg.darkBg ? '#1a1d27' : '#f8fafc')
-    .attr('rx', 12);
+// ── SANKEY ────────────────────────────────────────────────────────────────────
+function renderSankey(container, data, cfg) {
+  const W = cfg.width, H = cfg.height;
+  const pad = { top: cfg.title ? 44 : 20, right: 140, bottom: 20, left: 140 };
+
+  const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
+  addBackground(svg, W, H, cfg);
+  if (cfg.title) addTitle(svg, W, cfg);
+
+  const nodeNames = [...new Set([...data.map(d => d.source), ...data.map(d => d.target)])];
+  const nodeMap = Object.fromEntries(nodeNames.map((n, i) => [n, i]));
+
+  const graph = {
+    nodes: nodeNames.map(name => ({ name })),
+    links: data.map(d => ({
+      source: nodeMap[d.source],
+      target: nodeMap[d.target],
+      value: +d.value,
+    })),
+  };
+
+  const sankey = d3.sankey()
+    .nodeWidth(18)
+    .nodePadding(14)
+    .extent([[pad.left, pad.top], [W - pad.right, H - pad.bottom]]);
+
+  const { nodes, links } = sankey(graph);
+
+  // Links
+  svg.append('g').selectAll('.link').data(links).enter().append('path')
+    .attr('d', d3.sankeyLinkHorizontal())
+    .attr('fill', 'none')
+    .attr('stroke', (_, i) => cfg.colors[i % cfg.colors.length])
+    .attr('stroke-width', d => Math.max(1, d.width))
+    .attr('opacity', cfg.animate ? 0 : cfg.opacity * 0.5)
+    .on('mousemove', (e, d) => showTip(`<b>${d.source.name} → ${d.target.name}</b><br>Value: ${d.value.toLocaleString()}`, e))
+    .on('mouseleave', hideTip)
+    .transition().duration(cfg.animate ? 600 : 0).delay((_, i) => cfg.animate ? i * 50 : 0)
+    .attr('opacity', cfg.opacity * 0.5);
+
+  // Nodes
+  const nodeG = svg.append('g').selectAll('.node').data(nodes).enter().append('g');
+
+  nodeG.append('rect')
+    .attr('x', d => d.x0).attr('y', d => d.y0)
+    .attr('width', d => d.x1 - d.x0).attr('height', d => Math.max(1, d.y1 - d.y0))
+    .attr('rx', 4)
+    .attr('fill', (_, i) => cfg.colors[i % cfg.colors.length])
+    .attr('opacity', cfg.opacity)
+    .on('mousemove', (e, d) => showTip(`<b>${d.name}</b><br>Total: ${d.value.toLocaleString()}`, e))
+    .on('mouseleave', hideTip);
+
+  if (cfg.showLabels) {
+    nodeG.append('text')
+      .attr('x', d => d.x0 < W / 2 ? d.x1 + 8 : d.x0 - 8)
+      .attr('y', d => (d.y0 + d.y1) / 2)
+      .attr('dy', '0.35em')
+      .attr('text-anchor', d => d.x0 < W / 2 ? 'start' : 'end')
+      .attr('font-size', '11px').attr('fill', textColor(cfg))
+      .text(d => d.name);
+  }
 }
 
-function addTitle(svg, W, cfg) {
-  svg.append('text')
-    .attr('x', W / 2).attr('y', 22)
-    .attr('text-anchor', 'middle')
-    .attr('font-size', '14px').attr('font-weight', '600')
-    .attr('fill', cfg.darkBg ? '#e2e8f0' : '#1e293b')
-    .text(cfg.title);
+// ── CHORD ─────────────────────────────────────────────────────────────────────
+function renderChord(container, data, cfg) {
+  const W = cfg.width, H = cfg.height;
+  const R = Math.min(W, H) / 2 - 60;
+
+  const { groups, matrix } = data;
+  if (!groups || !matrix) throw new Error('Expected { groups: [...], matrix: [[...]] }');
+
+  const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
+  addBackground(svg, W, H, cfg);
+  if (cfg.title) addTitle(svg, W, cfg);
+
+  const g = svg.append('g').attr('transform', `translate(${W/2},${H/2 + (cfg.title ? 14 : 0)})`);
+
+  const chord = d3.chord().padAngle(0.05).sortSubgroups(d3.descending)(matrix);
+  const arc = d3.arc().innerRadius(R).outerRadius(R + 20);
+  const ribbon = d3.ribbon().radius(R);
+
+  g.append('g').selectAll('.chord').data(chord).enter().append('path')
+    .attr('d', ribbon)
+    .attr('fill', d => cfg.colors[d.source.index % cfg.colors.length])
+    .attr('opacity', cfg.animate ? 0 : cfg.opacity * 0.7)
+    .on('mousemove', (e, d) => showTip(`${groups[d.source.index]} → ${groups[d.target.index]}<br>Value: ${d.source.value.toLocaleString()}`, e))
+    .on('mouseleave', hideTip)
+    .transition().duration(cfg.animate ? 700 : 0).delay((_, i) => cfg.animate ? i * 40 : 0)
+    .attr('opacity', cfg.opacity * 0.7);
+
+  const groupG = g.append('g').selectAll('.group').data(chord.groups).enter().append('g');
+
+  groupG.append('path').attr('d', arc)
+    .attr('fill', (_, i) => cfg.colors[i % cfg.colors.length])
+    .attr('opacity', cfg.opacity)
+    .on('mousemove', (e, d) => showTip(`<b>${groups[d.index]}</b><br>Total: ${d.value.toLocaleString()}`, e))
+    .on('mouseleave', hideTip);
+
+  if (cfg.showLabels) {
+    groupG.append('text')
+      .attr('transform', d => {
+        const angle = (d.startAngle + d.endAngle) / 2;
+        return `rotate(${angle * 180 / Math.PI - 90}) translate(${R + 30}) ${angle > Math.PI ? 'rotate(180)' : ''}`;
+      })
+      .attr('dy', '0.35em')
+      .attr('text-anchor', d => (d.startAngle + d.endAngle) / 2 > Math.PI ? 'end' : 'start')
+      .attr('font-size', '12px').attr('fill', textColor(cfg))
+      .text((d, i) => groups[i]);
+  }
 }
 
-function addGrid(g, y, w, h, cfg) {
-  g.append('g').attr('class', 'grid')
-    .call(d3.axisLeft(y).tickSize(-w).tickFormat(''))
+// ── FORCE ─────────────────────────────────────────────────────────────────────
+function renderForce(container, data, cfg) {
+  const W = cfg.width, H = cfg.height;
+  const { nodes, links } = data;
+  if (!nodes || !links) throw new Error('Expected { nodes: [...], links: [...] }');
+
+  const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
+  addBackground(svg, W, H, cfg);
+  if (cfg.title) addTitle(svg, W, cfg);
+
+  const top = cfg.title ? 44 : 0;
+  const g = svg.append('g').attr('transform', `translate(0,${top})`);
+
+  const nodesC = nodes.map(d => ({...d}));
+  const linksC = links.map(d => ({...d}));
+
+  const groups = [...new Set(nodesC.map(d => d.group))];
+  const colorMap = Object.fromEntries(groups.map((g, i) => [g, cfg.colors[i % cfg.colors.length]]));
+
+  const sim = d3.forceSimulation(nodesC)
+    .force('link', d3.forceLink(linksC).id(d => d.id).distance(80))
+    .force('charge', d3.forceManyBody().strength(-200))
+    .force('center', d3.forceCenter(W / 2, (H - top) / 2))
+    .force('collide', d3.forceCollide(18));
+
+  const link = g.append('g').selectAll('line').data(linksC).enter().append('line')
+    .attr('stroke', cfg.darkBg ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.15)')
+    .attr('stroke-width', d => Math.sqrt(d.value || 1) * 1.5);
+
+  const node = g.append('g').selectAll('circle').data(nodesC).enter().append('circle')
+    .attr('r', 10).attr('fill', d => colorMap[d.group] || cfg.colors[0]).attr('opacity', cfg.opacity)
+    .attr('stroke', cfg.darkBg ? '#1a1d27' : '#fff').attr('stroke-width', 2)
+    .on('mousemove', (e, d) => showTip(`<b>${d.id}</b>${d.group ? `<br>Group: ${d.group}` : ''}`, e))
+    .on('mouseleave', hideTip)
+    .call(d3.drag()
+      .on('start', (event, d) => { if (!event.active) sim.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
+      .on('drag', (event, d) => { d.fx = event.x; d.fy = event.y; })
+      .on('end', (event, d) => { if (!event.active) sim.alphaTarget(0); d.fx = null; d.fy = null; }));
+
+  if (cfg.showLabels) {
+    const label = g.append('g').selectAll('text').data(nodesC).enter().append('text')
+      .attr('text-anchor', 'middle').attr('dy', '0.35em')
+      .attr('font-size', '9px').attr('fill', textColor(cfg))
+      .attr('pointer-events', 'none')
+      .text(d => d.id.length > 8 ? d.id.slice(0, 7) + '…' : d.id);
+    sim.on('tick', () => {
+      link.attr('x1', d => d.source.x).attr('y1', d => d.source.y)
+          .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
+      node.attr('cx', d => d.x).attr('cy', d => d.y);
+      label.attr('x', d => d.x).attr('y', d => d.y + 22);
+    });
+  } else {
+    sim.on('tick', () => {
+      link.attr('x1', d => d.source.x).attr('y1', d => d.source.y)
+          .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
+      node.attr('cx', d => d.x).attr('cy', d => d.y);
+    });
+  }
+}
+
+// ── SUNBURST ──────────────────────────────────────────────────────────────────
+function renderSunburst(container, data, cfg) {
+  const W = cfg.width, H = cfg.height;
+  const R = Math.min(W, H) / 2 - 10;
+
+  const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
+  addBackground(svg, W, H, cfg);
+  if (cfg.title) addTitle(svg, W, cfg);
+
+  const g = svg.append('g').attr('transform', `translate(${W/2},${H/2 + (cfg.title ? 14 : 0)})`);
+
+  const root = d3.hierarchy(data).sum(d => d.value || 0).sort((a, b) => b.value - a.value);
+  d3.partition().size([2 * Math.PI, R])(root);
+
+  const arc = d3.arc()
+    .startAngle(d => d.x0).endAngle(d => d.x1)
+    .innerRadius(d => d.y0).outerRadius(d => d.y1 - 2);
+
+  const colorScale = d3.scaleOrdinal(cfg.colors);
+
+  const path = g.selectAll('path').data(root.descendants().filter(d => d.depth)).enter().append('path')
+    .attr('fill', d => { let n = d; while (n.depth > 1) n = n.parent; return colorScale(n.data.name); })
+    .attr('fill-opacity', d => Math.max(0.2, 1 - d.depth * 0.25))
+    .attr('stroke', cfg.darkBg ? '#1a1d27' : '#fff').attr('stroke-width', 1)
+    .on('mousemove', (e, d) => showTip(`<b>${d.data.name}</b><br>Value: ${d.value.toLocaleString()}<br>Depth: ${d.depth}`, e))
+    .on('mouseleave', hideTip);
+
+  if (cfg.animate) {
+    path.attr('opacity', 0)
+      .transition().duration(600).delay(d => d.depth * 150).ease(d3.easeCubicOut)
+      .attr('opacity', 1).attr('d', arc);
+  } else {
+    path.attr('d', arc);
+  }
+
+  if (cfg.showLabels) {
+    g.selectAll('text').data(root.descendants().filter(d => d.depth && (d.y1 - d.y0) * (d.x1 - d.x0) > 0.05))
+      .enter().append('text')
+      .attr('transform', d => {
+        const x = (d.x0 + d.x1) / 2 * 180 / Math.PI;
+        const y = (d.y0 + d.y1) / 2;
+        return `rotate(${x - 90}) translate(${y},0) rotate(${x < 180 ? 0 : 180})`;
+      })
+      .attr('dy', '0.35em').attr('text-anchor', 'middle')
+      .attr('font-size', '10px').attr('fill', '#fff').attr('pointer-events', 'none')
+      .text(d => d.data.name.length > 10 ? d.data.name.slice(0, 9) + '…' : d.data.name);
+  }
+}
+
+// ── HEATMAP ───────────────────────────────────────────────────────────────────
+function renderHeatmap(container, data, cfg) {
+  const m = { top: cfg.title ? 50 : 30, right: 30, bottom: 50, left: 60 };
+  const W = cfg.width, H = cfg.height;
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
+  const keys = Object.keys(data[0]);
+  const rowK = keys[0], colK = keys[1], valK = keys[2] || keys[1];
+
+  const rows = [...new Set(data.map(d => d[rowK]))];
+  const cols = [...new Set(data.map(d => d[colK]))];
+
+  const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
+  addBackground(svg, W, H, cfg);
+  if (cfg.title) addTitle(svg, W, cfg);
+  const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+
+  const x = d3.scaleBand().domain(cols).range([0, w]).padding(0.05);
+  const y = d3.scaleBand().domain(rows).range([0, h]).padding(0.05);
+  const ext = d3.extent(data, d => +d[valK]);
+  const color = d3.scaleSequential().domain(ext).interpolator(
+    cfg.darkBg ? d3.interpolate('#1a1d27', cfg.colors[0]) : d3.interpolate('#f0f9ff', cfg.colors[0])
+  );
+
+  const tc = tickColor(cfg);
+  g.append('g').attr('transform', `translate(0,${h})`)
+    .call(d3.axisBottom(x).tickSize(0).tickPadding(6))
     .call(g => g.select('.domain').remove())
-    .call(g => g.selectAll('line').attr('stroke', cfg.darkBg ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.08)'));
+    .call(g => g.selectAll('text').attr('fill', tc).attr('font-size', '11px'));
+  g.append('g').call(d3.axisLeft(y).tickSize(0).tickPadding(6))
+    .call(g => g.select('.domain').remove())
+    .call(g => g.selectAll('text').attr('fill', tc).attr('font-size', '11px'));
+
+  const cells = g.selectAll('.cell').data(data).enter().append('rect')
+    .attr('x', d => x(d[colK])).attr('y', d => y(d[rowK]))
+    .attr('width', x.bandwidth()).attr('height', y.bandwidth())
+    .attr('rx', Math.min(cfg.radius, 4))
+    .attr('fill', d => color(+d[valK]))
+    .attr('opacity', cfg.animate ? 0 : cfg.opacity)
+    .on('mousemove', (e, d) => showTip(`${rowK}: ${d[rowK]}<br>${colK}: ${d[colK]}<br>${valK}: ${d[valK]}`, e))
+    .on('mouseleave', hideTip);
+
+  if (cfg.animate) {
+    cells.transition().duration(400).delay((_, i) => i * 10).attr('opacity', cfg.opacity);
+  }
+
+  if (cfg.showLabels) {
+    g.selectAll('.cell-lbl').data(data).enter().append('text')
+      .attr('x', d => x(d[colK]) + x.bandwidth() / 2)
+      .attr('y', d => y(d[rowK]) + y.bandwidth() / 2)
+      .attr('dy', '0.35em').attr('text-anchor', 'middle')
+      .attr('font-size', '10px').attr('fill', 'rgba(255,255,255,0.8)').attr('pointer-events', 'none')
+      .text(d => d[valK]);
+  }
 }
 
-function addAxes(g, x, y, w, h, cfg, xLabel, yLabel) {
-  const tickColor = cfg.darkBg ? '#64748b' : '#94a3b8';
+// ── RADAR ─────────────────────────────────────────────────────────────────────
+function renderRadar(container, data, cfg) {
+  const W = cfg.width, H = cfg.height;
+  const R = Math.min(W, H) / 2 - 50;
+  const keys = Object.keys(data[0]);
+  const lk = keys[0], vk = keys[1] || keys[0];
+  const levels = 5;
 
-  g.append('g').attr('transform', `translate(0,${h})`)
-    .call(d3.axisBottom(x).tickSize(0).tickPadding(8))
-    .call(g => g.select('.domain').attr('stroke', tickColor))
-    .call(g => g.selectAll('text').attr('fill', tickColor).attr('font-size', '11px'));
+  const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
+  addBackground(svg, W, H, cfg);
+  if (cfg.title) addTitle(svg, W, cfg);
 
-  g.append('g')
-    .call(d3.axisLeft(y).ticks(5).tickSize(0).tickPadding(8))
-    .call(g => g.select('.domain').attr('stroke', tickColor))
-    .call(g => g.selectAll('text').attr('fill', tickColor).attr('font-size', '11px'));
-}
+  const g = svg.append('g').attr('transform', `translate(${W/2},${H/2 + (cfg.title ? 14 : 0)})`);
 
-function addLinearAxes(g, x, y, w, h, cfg, xLabel, yLabel) {
-  const tickColor = cfg.darkBg ? '#64748b' : '#94a3b8';
+  const axes = data.map(d => d[lk]);
+  const n = axes.length;
+  const angleSlice = (2 * Math.PI) / n;
+  const maxVal = d3.max(data, d => +d[vk]) * 1.1;
+  const rScale = d3.scaleLinear().domain([0, maxVal]).range([0, R]);
 
-  g.append('g').attr('transform', `translate(0,${h})`)
-    .call(d3.axisBottom(x).ticks(8).tickSize(0).tickPadding(8))
-    .call(g => g.select('.domain').attr('stroke', tickColor))
-    .call(g => g.selectAll('text').attr('fill', tickColor).attr('font-size', '11px'));
+  // Grid circles
+  for (let i = levels; i >= 1; i--) {
+    g.append('circle').attr('r', R * i / levels)
+      .attr('fill', 'none')
+      .attr('stroke', cfg.darkBg ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)');
+    if (cfg.showGrid) {
+      g.append('text').attr('y', -R * i / levels - 4).attr('text-anchor', 'middle')
+        .attr('font-size', '9px').attr('fill', textColor(cfg))
+        .text(Math.round(maxVal * i / levels));
+    }
+  }
 
-  g.append('g')
-    .call(d3.axisLeft(y).ticks(5).tickSize(0).tickPadding(8))
-    .call(g => g.select('.domain').attr('stroke', tickColor))
-    .call(g => g.selectAll('text').attr('fill', tickColor).attr('font-size', '11px'));
-}
+  // Axis lines
+  axes.forEach((axis, i) => {
+    const angle = angleSlice * i - Math.PI / 2;
+    const x = R * Math.cos(angle), y = R * Math.sin(angle);
+    g.append('line').attr('x1', 0).attr('y1', 0).attr('x2', x).attr('y2', y)
+      .attr('stroke', cfg.darkBg ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)');
+    if (cfg.showLabels) {
+      g.append('text').attr('x', x * 1.18).attr('y', y * 1.18)
+        .attr('text-anchor', Math.abs(x) < 5 ? 'middle' : x > 0 ? 'start' : 'end')
+        .attr('dy', '0.35em').attr('font-size', '11px').attr('fill', textColor(cfg))
+        .text(axis);
+    }
+  });
 
-function addPieLegend(svg, data, cfg, labelKey, valueKey) {
-  const total = d3.sum(data, d => +d[valueKey]);
-  const lx = cfg.width - 130, ly = 30;
+  // Data polygon
+  const points = data.map((d, i) => {
+    const angle = angleSlice * i - Math.PI / 2;
+    const r = rScale(+d[vk]);
+    return [r * Math.cos(angle), r * Math.sin(angle)];
+  });
 
-  data.slice(0, 8).forEach((d, i) => {
-    svg.append('rect')
-      .attr('x', lx).attr('y', ly + i * 18)
-      .attr('width', 10).attr('height', 10).attr('rx', 2)
-      .attr('fill', cfg.colors[i % cfg.colors.length]);
-    svg.append('text')
-      .attr('x', lx + 14).attr('y', ly + i * 18 + 9)
-      .attr('font-size', '11px').attr('fill', cfg.darkBg ? '#94a3b8' : '#475569')
-      .text(`${d[labelKey]} (${((+d[valueKey]/total)*100).toFixed(0)}%)`);
+  const polygon = g.append('polygon')
+    .attr('points', points.map(p => p.join(',')).join(' '))
+    .attr('fill', cfg.colors[0]).attr('fill-opacity', 0)
+    .attr('stroke', cfg.colors[0]).attr('stroke-width', 2);
+
+  if (cfg.animate) {
+    polygon.transition().duration(800).ease(d3.easeCubicOut).attr('fill-opacity', cfg.opacity * 0.4);
+  } else {
+    polygon.attr('fill-opacity', cfg.opacity * 0.4);
+  }
+
+  // Data dots
+  data.forEach((d, i) => {
+    const angle = angleSlice * i - Math.PI / 2;
+    const r = rScale(+d[vk]);
+    g.append('circle')
+      .attr('cx', r * Math.cos(angle)).attr('cy', r * Math.sin(angle))
+      .attr('r', 4).attr('fill', cfg.colors[0])
+      .attr('stroke', cfg.darkBg ? '#1a1d27' : '#fff').attr('stroke-width', 2)
+      .on('mousemove', e => showTip(`<b>${d[lk]}</b><br>${vk}: ${d[vk]}`, e))
+      .on('mouseleave', hideTip);
   });
 }
 
-// ── SAMPLE DATA ───────────────────────────────────────────────────────────────
-const SAMPLES = {
-  bar:   `Month,Sales\nJan,4200\nFeb,3800\nMar,5100\nApr,4700\nMay,6200\nJun,5800\nJul,7100\nAug,6500\nSep,5900\nOct,6800\nNov,7400\nDec,8200`,
-  line:  `Month,Temperature\nJan,2\nFeb,4\nMar,8\nApr,14\nMay,19\nJun,24\nJul,27\nAug,26\nSep,21\nOct,14\nNov,8\nDec,3`,
-  area:  `Week,Users\n1,1200\n2,1800\n3,1600\n4,2400\n5,2200\n6,3100\n7,2800\n8,3600\n9,3200\n10,4100`,
-  pie:   `Category,Value\nElectronics,35\nClothing,25\nFood,20\nBooks,12\nOther,8`,
-  donut: `Category,Value\nElectronics,35\nClothing,25\nFood,20\nBooks,12\nOther,8`,
-  scatter:`x,y\n10,23\n20,45\n30,31\n40,67\n50,55\n60,78\n70,62\n80,89\n90,74\n100,95\n15,34\n25,52\n35,41\n45,69\n55,58\n65,80\n75,71\n85,92`,
-  histogram:`Category,Value\nA,23\nB,45\nC,12\nD,67\nE,34\nF,89\nG,56\nH,78\nI,23\nJ,45\nK,90\nL,34\nM,67\nN,12\nO,56\nP,78\nQ,34\nR,89\nS,45\nT,67`,
-  treemap:`Name,Size\nReact,234\nVue,178\nAngular,156\nSvelte,89\nNext.js,312\nNuxt,145\nGatsby,67\nRemix,123\nAstro,98\nSolidJS,56`,
-  bubble:`x,y,size\n10,20,30\n20,40,60\n30,10,20\n40,50,80\n50,30,50\n60,70,40\n70,20,90\n80,60,35\n90,40,70\n100,80,55`,
-};
+// ── BOX PLOT ──────────────────────────────────────────────────────────────────
+function renderBoxplot(container, data, cfg) {
+  const m = margins(cfg);
+  const W = cfg.width, H = cfg.height;
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
+  const keys = Object.keys(data[0]);
+  const grpK = keys[0], valK = keys[1] || keys[0];
 
-function loadSample() {
-  const ta = document.getElementById('data-input');
-  ta.value = SAMPLES[chartType] || SAMPLES.bar;
-  document.getElementById('data-format').value = 'csv';
-  render();
+  const grouped = d3.group(data, d => d[grpK]);
+  const groups = [...grouped.keys()];
+
+  const stats = groups.map(g => {
+    const vals = grouped.get(g).map(d => +d[valK]).sort(d3.ascending);
+    const q1 = d3.quantile(vals, 0.25);
+    const med = d3.quantile(vals, 0.5);
+    const q3 = d3.quantile(vals, 0.75);
+    const iqr = q3 - q1;
+    const min = Math.max(d3.min(vals), q1 - 1.5 * iqr);
+    const max = Math.min(d3.max(vals), q3 + 1.5 * iqr);
+    const outliers = vals.filter(v => v < min || v > max);
+    return { group: g, q1, med, q3, min, max, outliers, vals };
+  });
+
+  const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
+  addBackground(svg, W, H, cfg);
+  const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+
+  const x = d3.scaleBand().domain(groups).range([0, w]).padding(0.3);
+  const allVals = data.map(d => +d[valK]);
+  const y = d3.scaleLinear().domain([d3.min(allVals) * 0.9, d3.max(allVals) * 1.1]).range([h, 0]);
+
+  if (cfg.showGrid) addGrid(g, y, w, cfg);
+  addAxes(g, x, y, h, cfg);
+  if (cfg.title) addTitle(svg, W, cfg);
+
+  const bw = x.bandwidth();
+
+  stats.forEach((s, i) => {
+    const cx = x(s.group) + bw / 2;
+    const col = cfg.colors[i % cfg.colors.length];
+
+    // Whiskers
+    g.append('line').attr('x1', cx).attr('x2', cx).attr('y1', y(s.min)).attr('y2', y(s.max))
+      .attr('stroke', col).attr('stroke-dasharray', '3,2').attr('opacity', 0.7);
+
+    // IQR box
+    g.append('rect')
+      .attr('x', x(s.group)).attr('y', y(s.q3))
+      .attr('width', bw).attr('height', y(s.q1) - y(s.q3))
+      .attr('rx', cfg.radius)
+      .attr('fill', col).attr('opacity', cfg.opacity)
+      .on('mousemove', e => showTip(`<b>${s.group}</b><br>Q1: ${s.q1.toFixed(1)}<br>Median: ${s.med.toFixed(1)}<br>Q3: ${s.q3.toFixed(1)}<br>IQR: ${(s.q3-s.q1).toFixed(1)}`, e))
+      .on('mouseleave', hideTip);
+
+    // Median line
+    g.append('line').attr('x1', x(s.group)).attr('x2', x(s.group) + bw)
+      .attr('y1', y(s.med)).attr('y2', y(s.med))
+      .attr('stroke', cfg.darkBg ? '#fff' : '#1e293b').attr('stroke-width', 2);
+
+    // Whisker caps
+    [-0.25, 0.25].forEach(off => {
+      [[s.min], [s.max]].forEach(([val]) => {
+        g.append('line')
+          .attr('x1', cx + off * bw).attr('x2', cx + off * bw)
+          .attr('y1', y(val) - (val === s.max ? 0 : 0)).attr('y2', y(val))
+          .attr('stroke', col);
+      });
+    });
+    g.append('line').attr('x1', cx - bw*0.25).attr('x2', cx + bw*0.25).attr('y1', y(s.min)).attr('y2', y(s.min)).attr('stroke', col);
+    g.append('line').attr('x1', cx - bw*0.25).attr('x2', cx + bw*0.25).attr('y1', y(s.max)).attr('y2', y(s.max)).attr('stroke', col);
+
+    // Outliers
+    s.outliers.forEach(ov => {
+      g.append('circle').attr('cx', cx).attr('cy', y(ov)).attr('r', 3)
+        .attr('fill', 'none').attr('stroke', col).attr('opacity', 0.8);
+    });
+  });
+}
+
+// ── STREAMGRAPH ───────────────────────────────────────────────────────────────
+function renderStreamgraph(container, data, cfg) {
+  const m = margins(cfg);
+  const W = cfg.width, H = cfg.height;
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
+  const keys = Object.keys(data[0]);
+  const lk = keys[0];
+  const seriesKeys = keys.slice(1);
+
+  const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
+  addBackground(svg, W, H, cfg);
+  const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+
+  const x = d3.scalePoint().domain(data.map(d => d[lk])).range([0, w]);
+  const stack = d3.stack().keys(seriesKeys).offset(d3.stackOffsetWiggle).order(d3.stackOrderInsideOut);
+  const series = stack(data);
+  const y = d3.scaleLinear().domain([d3.min(series, s => d3.min(s, d => d[0])), d3.max(series, s => d3.max(s, d => d[1]))]).range([h, 0]);
+
+  const area = d3.area().x(d => x(d.data[lk])).y0(d => y(d[0])).y1(d => y(d[1])).curve(d3.curveCatmullRom);
+
+  const tc = tickColor(cfg);
+  g.append('g').attr('transform', `translate(0,${h})`)
+    .call(d3.axisBottom(x).tickSize(0).tickPadding(8))
+    .call(g => g.select('.domain').attr('stroke', tc))
+    .call(g => g.selectAll('text').attr('fill', tc).attr('font-size', '11px'));
+  if (cfg.title) addTitle(svg, W, cfg);
+
+  const paths = g.selectAll('.stream').data(series).enter().append('path')
+    .attr('fill', (_, i) => cfg.colors[i % cfg.colors.length])
+    .attr('opacity', cfg.animate ? 0 : cfg.opacity)
+    .attr('d', area)
+    .on('mousemove', (e, d) => showTip(`<b>${d.key}</b>`, e))
+    .on('mouseleave', hideTip);
+
+  if (cfg.animate) {
+    paths.transition().duration(800).delay((_, i) => i * 80).attr('opacity', cfg.opacity);
+  }
+
+  if (cfg.showLegend) {
+    seriesKeys.forEach((k, i) => {
+      svg.append('rect').attr('x', m.left + i * 90).attr('y', H - 18)
+        .attr('width', 10).attr('height', 10).attr('rx', 2)
+        .attr('fill', cfg.colors[i % cfg.colors.length]);
+      svg.append('text').attr('x', m.left + i * 90 + 14).attr('y', H - 9)
+        .attr('font-size', '10px').attr('fill', textColor(cfg)).text(k);
+    });
+  }
+}
+
+// ── WATERFALL ─────────────────────────────────────────────────────────────────
+function renderWaterfall(container, data, cfg) {
+  const m = margins(cfg);
+  const W = cfg.width, H = cfg.height;
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
+  const keys = Object.keys(data[0]);
+  const lk = keys[0], vk = keys[1] || keys[0];
+
+  // Compute running total; value=0 means "total" bar
+  let cum = 0;
+  const computed = data.map((d, i) => {
+    const val = +d[vk];
+    if (val === 0) {
+      const bar = { label: d[lk], start: 0, end: cum, isTotal: true };
+      return bar;
+    }
+    const start = cum;
+    cum += val;
+    return { label: d[lk], start, end: cum, value: val, isTotal: false };
+  });
+
+  const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
+  addBackground(svg, W, H, cfg);
+  const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+
+  const x = d3.scaleBand().domain(computed.map(d => d.label)).range([0, w]).padding(0.25);
+  const allVals = computed.flatMap(d => [d.start, d.end]);
+  const y = d3.scaleLinear().domain([Math.min(0, d3.min(allVals)) * 1.1, d3.max(allVals) * 1.1]).range([h, 0]);
+
+  if (cfg.showGrid) addGrid(g, y, w, cfg);
+  addAxes(g, x, y, h, cfg);
+  if (cfg.title) addTitle(svg, W, cfg);
+
+  // Zero line
+  g.append('line').attr('x1', 0).attr('x2', w).attr('y1', y(0)).attr('y2', y(0))
+    .attr('stroke', cfg.darkBg ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.2)').attr('stroke-dasharray', '4,3');
+
+  const bars = g.selectAll('.wbar').data(computed).enter().append('rect')
+    .attr('x', d => x(d.label)).attr('width', x.bandwidth()).attr('rx', cfg.radius)
+    .attr('fill', d => d.isTotal ? cfg.colors[4] || '#64748b' : d.end > d.start ? cfg.colors[0] : cfg.colors[3] || '#ef4444')
+    .attr('opacity', cfg.opacity)
+    .on('mousemove', (e, d) => showTip(`<b>${d.label}</b><br>${d.isTotal ? `Total: ${d.end.toLocaleString()}` : `Change: ${d.value > 0 ? '+' : ''}${d.value.toLocaleString()}<br>Running: ${d.end.toLocaleString()}`}`, e))
+    .on('mouseleave', hideTip);
+
+  if (cfg.animate) {
+    bars.attr('y', d => y(Math.max(d.start, d.end))).attr('height', 0)
+      .transition().duration(500).delay((_, i) => i * 70).ease(d3.easeCubicOut)
+      .attr('y', d => y(Math.max(d.start, d.end)))
+      .attr('height', d => Math.abs(y(d.start) - y(d.end)));
+  } else {
+    bars.attr('y', d => y(Math.max(d.start, d.end)))
+      .attr('height', d => Math.abs(y(d.start) - y(d.end)));
+  }
+
+  // Connector lines
+  g.selectAll('.conn').data(computed.slice(0, -1)).enter().append('line')
+    .attr('x1', (d, i) => x(d.label) + x.bandwidth())
+    .attr('x2', (d, i) => x(computed[i+1].label))
+    .attr('y1', d => y(d.end)).attr('y2', d => y(d.end))
+    .attr('stroke', cfg.darkBg ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.2)')
+    .attr('stroke-dasharray', '3,2');
 }
 
 // ── CODE GENERATION ───────────────────────────────────────────────────────────
 function generateCode(data, cfg) {
-  const dataStr = JSON.stringify(data, null, 2);
-  const code = buildCode(chartType, data, cfg, dataStr);
+  const code = buildCode(chartType, data, cfg);
   generatedCode = code;
   document.getElementById('code-output').innerHTML = highlight(code);
 }
 
-function buildCode(type, data, cfg, dataStr) {
-  const keys = Object.keys(data[0]);
-  const labelKey = keys[0], valueKey = keys[1] || keys[0];
-
-  const header = `// D3.js ${type.charAt(0).toUpperCase()+type.slice(1)} Chart — generated by D3 Chart Builder
-// Include D3: <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"><\/script>
+function buildCode(type, data, cfg) {
+  const dataStr = JSON.stringify(data, null, 2);
+  const colors = JSON.stringify(cfg.colors.slice(0, 8));
+  return `// D3.js ${type.charAt(0).toUpperCase()+type.slice(1)} — generated by D3 Chart Builder
+// D3 v7: <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"><\/script>${type === 'sankey' ? '\n// d3-sankey: <script src="https://cdnjs.cloudflare.com/ajax/libs/d3-sankey/0.12.3/d3-sankey.min.js"><\/script>' : ''}
 
 const data = ${dataStr};
 
 const width = ${cfg.width}, height = ${cfg.height};
-const margin = { top: ${cfg.title ? 40 : 20}, right: 20, bottom: 50, left: 55 };
-const w = width - margin.left - margin.right;
-const h = height - margin.top - margin.bottom;
-const colors = ${JSON.stringify(cfg.colors.slice(0, 6))};
-
-const svg = d3.select("#chart")
-  .append("svg")
-  .attr("width", width)
-  .attr("height", height);
-
-const g = svg.append("g")
-  .attr("transform", \`translate(\${margin.left},\${margin.top})\`);
+const colors = ${colors};
+// Render into: <div id="chart"></div>
+// See https://d3js.org for full documentation
 `;
-
-  const bodies = {
-    bar: `
-// Scales
-const x = d3.scaleBand()
-  .domain(data.map(d => d["${labelKey}"]))
-  .range([0, w])
-  .padding(0.25);
-
-const y = d3.scaleLinear()
-  .domain([0, d3.max(data, d => +d["${valueKey}"]) * 1.1])
-  .range([h, 0]);
-
-// Grid
-g.append("g")
-  .call(d3.axisLeft(y).tickSize(-w).tickFormat(""))
-  .call(g => g.select(".domain").remove())
-  .call(g => g.selectAll("line").attr("stroke", "rgba(255,255,255,0.06)"));
-
-// Axes
-g.append("g").attr("transform", \`translate(0,\${h})\`)
-  .call(d3.axisBottom(x).tickSize(0).tickPadding(8));
-
-g.append("g")
-  .call(d3.axisLeft(y).ticks(5).tickSize(0).tickPadding(8));
-
-// Bars
-g.selectAll(".bar")
-  .data(data)
-  .enter().append("rect")
-  .attr("x", d => x(d["${labelKey}"]))
-  .attr("width", x.bandwidth())
-  .attr("rx", ${cfg.radius})
-  .attr("fill", (_, i) => colors[i % colors.length])
-  .attr("opacity", ${cfg.opacity})
-  .attr("y", h).attr("height", 0)
-  .transition().duration(600).delay((_, i) => i * 50).ease(d3.easeCubicOut)
-  .attr("y", d => y(+d["${valueKey}"]))
-  .attr("height", d => h - y(+d["${valueKey}"]));
-`,
-    line: `
-const x = d3.scalePoint()
-  .domain(data.map(d => d["${labelKey}"]))
-  .range([0, w]);
-
-const y = d3.scaleLinear()
-  .domain([0, d3.max(data, d => +d["${valueKey}"]) * 1.1])
-  .range([h, 0]);
-
-g.append("g").attr("transform", \`translate(0,\${h})\`)
-  .call(d3.axisBottom(x).tickSize(0).tickPadding(8));
-g.append("g")
-  .call(d3.axisLeft(y).ticks(5).tickSize(0).tickPadding(8));
-
-const line = d3.line()
-  .x(d => x(d["${labelKey}"])).y(d => y(+d["${valueKey}"]))
-  .curve(d3.curveMonotoneX);
-
-const path = g.append("path").datum(data)
-  .attr("fill", "none")
-  .attr("stroke", colors[0])
-  .attr("stroke-width", 2.5)
-  .attr("d", line);
-
-// Animate
-const len = path.node().getTotalLength();
-path.attr("stroke-dasharray", len).attr("stroke-dashoffset", len)
-  .transition().duration(1200).ease(d3.easeLinear)
-  .attr("stroke-dashoffset", 0);
-
-// Dots
-g.selectAll(".dot").data(data).enter().append("circle")
-  .attr("cx", d => x(d["${labelKey}"])).attr("cy", d => y(+d["${valueKey}"]))
-  .attr("r", 4).attr("fill", colors[0]).attr("stroke", "#1a1d27").attr("stroke-width", 2);
-`,
-    pie: `
-const R = Math.min(width, height) / 2 - 20;
-const pie = d3.pie().value(d => +d["${valueKey}"]).sort(null);
-const arc = d3.arc().innerRadius(0).outerRadius(R);
-
-const pieG = svg.append("g")
-  .attr("transform", \`translate(\${width/2},\${height/2})\`);
-
-pieG.selectAll(".arc").data(pie(data)).enter()
-  .append("path")
-  .attr("fill", (_, i) => colors[i % colors.length])
-  .attr("opacity", ${cfg.opacity})
-  .transition().duration(800)
-  .attrTween("d", function(d) {
-    const i = d3.interpolate({ startAngle: 0, endAngle: 0 }, d);
-    return t => arc(i(t));
-  });
-`,
-  };
-
-  const body = bodies[type] || bodies.bar;
-  return header + body + `\n// Chart rendered into: <div id="chart"></div>`;
 }
 
 function highlight(code) {
   return code
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/(\/\/[^\n]*)/g, '<span class="cmt">$1</span>')
-    .replace(/\b(const|let|var|function|return|new|if|else|for|of|in)\b/g, '<span class="kw">$1</span>')
-    .replace(/\b(d3\.[a-zA-Z.]+)/g, '<span class="fn">$1</span>')
-    .replace(/"([^"]*)"/g, '<span class="str">"$1"</span>')
-    .replace(/\b(\d+(\.\d+)?)\b/g, '<span class="num">$1</span>');
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/(\/\/[^\n]*)/g,'<span class="cmt">$1</span>')
+    .replace(/\b(const|let|var|function|return|new|if|else|for|of|in)\b/g,'<span class="kw">$1</span>')
+    .replace(/\b(d3\.[a-zA-Z.]+)/g,'<span class="fn">$1</span>')
+    .replace(/"([^"]*)"/g,'<span class="str">"$1"</span>')
+    .replace(/\b(\d+(\.\d+)?)\b/g,'<span class="num">$1</span>');
 }
 
 // ── COPY & DOWNLOAD ───────────────────────────────────────────────────────────
@@ -1405,24 +1697,24 @@ function copyCode() {
 
 function downloadHTML() {
   if (!generatedCode) return;
+  const sankeyCDN = chartType === 'sankey'
+    ? '<script src="https://cdnjs.cloudflare.com/ajax/libs/d3-sankey/0.12.3/d3-sankey.min.js"><\\/script>\n  ' : '';
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
   <title>${document.getElementById('chart-title').value || 'D3 Chart'}</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"><\/script>
-  <style>
-    body { margin: 0; background: #0f1117; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+  ${sankeyCDN}<style>
+    body { margin: 0; background: #0f1117; display:flex; justify-content:center; align-items:center; min-height:100vh; }
     #chart svg { border-radius: 12px; }
   </style>
 </head>
-<body>
-  <div id="chart"></div>
-  <script>
+<body><div id="chart"></div>
+<script>
 ${generatedCode}
-  <\/script>
-</body>
-</html>`;
+<\/script>
+</body></html>`;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
   a.download = `chart-${chartType}.html`;
@@ -1433,39 +1725,21 @@ ${generatedCode}
 const handle = document.getElementById('resize-handle');
 const panel  = document.getElementById('code-panel');
 let dragging = false, startY = 0, startH = 0;
+handle.addEventListener('mousedown', e => { dragging = true; startY = e.clientY; startH = panel.offsetHeight; document.body.style.userSelect = 'none'; });
+document.addEventListener('mousemove', e => { if (!dragging) return; panel.style.height = Math.max(60, Math.min(500, startH + startY - e.clientY)) + 'px'; });
+document.addEventListener('mouseup', () => { dragging = false; document.body.style.userSelect = ''; });
 
-handle.addEventListener('mousedown', e => {
-  dragging = true;
-  startY = e.clientY;
-  startH = panel.offsetHeight;
-  document.body.style.userSelect = 'none';
-});
-
-document.addEventListener('mousemove', e => {
-  if (!dragging) return;
-  const delta = startY - e.clientY;
-  const newH = Math.max(80, Math.min(500, startH + delta));
-  panel.style.height = newH + 'px';
-});
-
-document.addEventListener('mouseup', () => {
-  dragging = false;
-  document.body.style.userSelect = '';
-});
-
-// ── INIT ──────────────────────────────────────────────────────────────────────
-// Re-render on any config change
-['chart-title','chart-width','chart-height','custom-color',
- 'show-grid','show-labels','show-legend','animate','dark-bg'].forEach(id => {
+// ── INIT ─────────────────────────────────────────────────────────────────────
+['chart-title','chart-width','chart-height','show-grid','show-labels','show-legend','animate','dark-bg'].forEach(id => {
   const el = document.getElementById(id);
   el.addEventListener('change', render);
-  if (el.type !== 'checkbox' && el.type !== 'color') el.addEventListener('input', render);
+  if (el.type !== 'checkbox') el.addEventListener('input', render);
 });
-
 document.getElementById('bar-opacity').addEventListener('input', render);
 document.getElementById('bar-radius').addEventListener('input', render);
 
-render();
+updateHint();
+loadSample();
 </script>
 </body>
 </html>
